@@ -725,6 +725,32 @@ ifdef LINUX_GPG_PRIVATE_KEY_FILE
 	scripts/sign-linux-file.sh $(STATUS_CLIENT_TARBALL)
 endif
 
+# Flatpak build configuration (exported for scripts/build-flatpak.sh)
+export STATUS_CLIENT_FLATPAK ?= pkg/status-desktop.flatpak
+export FLATPAK_BUILD_DIR ?= tmp/flatpak-build
+export FLATPAK_REPO_DIR ?= tmp/flatpak-repo
+
+# Build flatpak using the CI script (ensures consistency between local and CI builds)
+.PHONY: flatpak
+flatpak: nim_status_client
+	echo -e $(BUILD_MSG) "Flatpak"
+	scripts/build-flatpak.sh
+
+# Install locally for testing
+.PHONY: flatpak-install
+flatpak-install: flatpak
+	flatpak install --user -y --reinstall $(STATUS_CLIENT_FLATPAK)
+
+# Run the installed flatpak
+.PHONY: flatpak-run
+flatpak-run:
+	flatpak run app.status.desktop
+
+# Clean flatpak build artifacts
+.PHONY: flatpak-clean
+flatpak-clean:
+	rm -rf $(FLATPAK_BUILD_DIR) $(FLATPAK_REPO_DIR) pkg/*.flatpak
+
 MACOS_OUTER_BUNDLE := tmp/macos/dist/Status.app
 MACOS_INNER_BUNDLE := $(MACOS_OUTER_BUNDLE)/Contents/Frameworks/QtWebEngineCore.framework/Versions/Current/Helpers/QtWebEngineProcess.app
 

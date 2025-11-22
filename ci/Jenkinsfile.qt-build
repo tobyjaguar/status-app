@@ -20,12 +20,12 @@ pipeline {
     )
     string(
       name: 'DOCKER_TAG_ANDROID',
-      defaultValue: '1.0.4-qt6.9.0-android',
+      defaultValue: '1.0.6-qt6.9.2-android',
       description: 'Docker image tag for the Andorid image'
     )
     string(
       name: 'DOCKER_TAG_LINUX',
-      defaultValue: '1.0.4-qt6.9.0',
+      defaultValue: '1.0.9-qt6.9.2',
       description: 'Docker image tag for the Linux image'
     )
     string(
@@ -71,7 +71,7 @@ pipeline {
     string(
       name: 'NIM_VERSION',
       description: 'Nim language version',
-      defaultValue: '2.0.12',
+      defaultValue: '2.2.4',
     )
     string(
       name: 'NIX_VERSION',
