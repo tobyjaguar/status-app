@@ -57,20 +57,8 @@ QString resolveIOSPhotoAsset(const QUrl &assetUrl) {
             } else {
                 NSLog(@"resolveIOSPhotoAsset: No asset found for ph:// URL");
             }
-        } else if ([urlString hasPrefix:@"assets-library://"]) {
-            NSURL *assetURL = [NSURL URLWithString:urlString];
-            // Use the modern API instead of deprecated fetchAssetsWithALAssetURLs
-            #pragma clang diagnostic push
-            #pragma clang diagnostic ignored "-Wdeprecated-declarations"
-            PHFetchResult<PHAsset *> *result = [PHAsset fetchAssetsWithALAssetURLs:@[assetURL] options:nil];
-            #pragma clang diagnostic pop
-            if (result.count > 0) {
-                asset = result.firstObject;
-            } else {
-                NSLog(@"resolveIOSPhotoAsset: No asset found for assets-library:// URL");
-            }
         } else {
-            NSLog(@"resolveIOSPhotoAsset: URL does not match known formats (ph:// or assets-library://)");
+            NSLog(@"resolveIOSPhotoAsset: URL does not match expected ph:// format");
         }
 
         if (asset) {
@@ -111,34 +99,21 @@ void setupIOSKeyboardTracking() {
         // Use a timer to repeatedly try finding the window until it exists
         NSTimer *findWindowTimer = [NSTimer scheduledTimerWithTimeInterval:0.1 repeats:YES block:^(NSTimer *timer) {
             UIWindow *keyWindow = nil;
-            
-            // Use modern API for getting windows
-            if (@available(iOS 15.0, *)) {
-                NSSet<UIScene *> *connectedScenes = [UIApplication sharedApplication].connectedScenes;
-                for (UIScene *scene in connectedScenes) {
-                    if ([scene isKindOfClass:[UIWindowScene class]]) {
-                        UIWindowScene *windowScene = (UIWindowScene *)scene;
-                        for (UIWindow *window in windowScene.windows) {
-                            if (window.isKeyWindow) {
-                                keyWindow = window;
-                                break;
-                            }
+
+            NSSet<UIScene *> *connectedScenes = [UIApplication sharedApplication].connectedScenes;
+            for (UIScene *scene in connectedScenes) {
+                if ([scene isKindOfClass:[UIWindowScene class]]) {
+                    UIWindowScene *windowScene = (UIWindowScene *)scene;
+                    for (UIWindow *window in windowScene.windows) {
+                        if (window.isKeyWindow) {
+                            keyWindow = window;
+                            break;
                         }
-                        if (keyWindow) break;
                     }
+                    if (keyWindow) break;
                 }
-            } else {
-                #pragma clang diagnostic push
-                #pragma clang diagnostic ignored "-Wdeprecated-declarations"
-                for (UIWindow *window in [[UIApplication sharedApplication] windows]) {
-                    if (window.isKeyWindow) {
-                        keyWindow = window;
-                        break;
-                    }
-                }
-                #pragma clang diagnostic pop
             }
-            
+
             if (keyWindow && keyWindow.rootViewController && keyWindow.rootViewController.view) {
                 g_rootView = keyWindow.rootViewController.view;
                 NSLog(@"[iOS Keyboard] Found root view: %@, class: %@", g_rootView, [keyWindow.rootViewController class]);

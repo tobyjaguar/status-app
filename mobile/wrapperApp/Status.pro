@@ -61,8 +61,8 @@ android {
 ios {
     CONFIG += add_ios_ffmpeg_libraries
 
-    QMAKE_INFO_PLIST = $$OUT_PWD/Info.plist
-    QMAKE_IOS_DEPLOYMENT_TARGET=16.0
+    QMAKE_INFO_PLIST = $$PWD/../ios/Info.plist
+    QMAKE_IOS_DEPLOYMENT_TARGET=18.0
     QMAKE_ASSET_CATALOGS += $$PWD/../ios/Images.xcassets
     QMAKE_IOS_LAUNCH_SCREEN = $$PWD/../ios/launch-image-universal.storyboard
 
