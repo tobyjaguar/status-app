@@ -8,49 +8,49 @@ import utils
 
 DAppsModel {
     id: root
-    
+
     required property var connectorController
     property var clientId: null  // null = all dApps, "" or specific value = exact match filter
-    
+
     readonly property int connectorId: Constants.StatusConnect
     readonly property bool enabled: !!connectorController
-    
+
     signal connected(string dappUrl)
     signal disconnected(string dappUrl)
-    
+
     Connections {
         target: root.connectorController
         enabled: root.enabled
-        
+
         function onConnected(payload) {
             d.handleSignal(payload, "connected")
         }
-        
+
         function onDisconnected(payload) {
             d.handleSignal(payload, "disconnected")
         }
-        
+
         function onAccountChanged(payload) {
             d.handleSignal(payload, "accountChanged")
         }
     }
-    
+
     QtObject {
         id: d
-        
+
         function handleSignal(payload, signalName) {
             try {
                 const data = JSON.parse(payload)
                 if (root.clientId !== null && data.clientId !== root.clientId) {
                     return
                 }
-                
+
                 d.refreshModel()
             } catch (error) {
                 console.error("[BCBrowserDappsProvider] Error processing", signalName, "signal:", error)
             }
         }
-        
+
         function getConnectorBadge(connectorId) {
             // Constants.dappImageByType mapping:
             // 0: Status logo (StatusConnect)
@@ -63,21 +63,21 @@ DAppsModel {
             ]
             return dappImageByType[connectorId] || ""
         }
-        
+
         function refreshModel() {
             if (!root.connectorController) {
                 return
             }
-            
+
             root.clear()
-            
+
             let dAppsJson
             if (root.clientId === null) {
                 dAppsJson = root.connectorController.getDApps()
             } else {
                 dAppsJson = root.connectorController.getDAppsByClientId(root.clientId)
             }
-            
+
             const dApps = JSON.parse(dAppsJson)
 
             for (let i = 0; i < dApps.length; i++) {
@@ -98,7 +98,7 @@ DAppsModel {
             }
         }
     }
-    
+
     Component.onCompleted: {
         d.refreshModel()
     }
