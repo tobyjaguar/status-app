@@ -99,7 +99,7 @@ pipeline {
     stage('Build Android') {
       steps {
         script {
-        app.buildSignedAndroid(target='mobile-build PACKAGE_TYPE=' + env.PACKAGE_TYPE, verbose=params.VERBOSE)
+          status.buildSigned(platform='android', target='mobile-build PACKAGE_TYPE=' + env.PACKAGE_TYPE, verbose=params.VERBOSE)
         }
       }
     }

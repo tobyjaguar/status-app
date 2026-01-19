@@ -141,7 +141,7 @@ pipeline {
 
     stage('Package') {
       steps { script {
-        macos.bundle('pkg-macos')
+        status.buildSigned(platform='macos', target='pkg-macos')
       } }
     }
 
