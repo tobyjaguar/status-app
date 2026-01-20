@@ -1,0 +1,15 @@
+diff --git a/mobile/scripts/buildApp.sh b/mobile/scripts/buildApp.sh
+--- a/mobile/scripts/buildApp.sh
++++ b/mobile/scripts/buildApp.sh
+@@ -71,6 +71,11 @@ if [[ "$OS" == "android" ]]; then
+     cp "$AAB_OUT" "$BIN_DIR/${OUTPUT_NAME}.aab"
+     BUILT="$BUILT $BIN_DIR/${OUTPUT_NAME}.aab"
+   fi
++  FDROID_APK="build/outputs/apk/fdroid/android-build-fdroid-unsigned.apk"
++  if [[ -f "$FDROID_APK" ]]; then
++    cp "$FDROID_APK" "$BIN_DIR/${OUTPUT_NAME}.apk"
++    BUILT="$BIN_DIR/${OUTPUT_NAME}.apk"
++  fi
+
+   [[ -z "$BUILT" ]] && { echo "Error: No artifacts produced"; exit 1; }
+   echo "Build succeeded:$BUILT"

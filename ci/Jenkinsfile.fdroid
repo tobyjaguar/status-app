@@ -1,0 +1,196 @@
+#!/usr/bin/env groovy
+library 'status-jenkins-lib@v1.9.40'
+
+/* Options section can't access functions in objects. */
+def isPRBuild = utils.isPRBuild()
+
+/* Object to store public URLs for description. */
+descLinks = [:]
+
+pipeline {
+  agent {
+    dockerfile {
+      dir 'ci'
+      filename 'Dockerfile.fdroid'
+      label 'linuxcontainer'
+      args '--entrypoint="" ' +
+           '--group-add docker ' +
+           '--volume=/nix:/nix ' +
+           '--volume=/etc/nix:/etc/nix ' +
+           '--volume=/var/run/docker.sock:/var/run/docker.sock '
+    }
+  }
+
+  parameters {
+    string(
+      name: 'BUILD_TARGET',
+      description: 'F-Droid build target in format appid:versioncode (leave empty for script default)',
+      defaultValue: ''
+    )
+    string(
+      name: 'FDROIDDATA_REPO',
+      description: 'Git repository URL for fdroiddata',
+      defaultValue: 'https://gitlab.com/siddarthkay/fdroiddata.git'
+    )
+    string(
+      name: 'FDROIDDATA_BRANCH',
+      description: 'Branch of fdroiddata repository to use',
+      defaultValue: 'app.status.mobile'
+    )
+  }
+
+  options {
+    timestamps()
+    /* F-Droid builds can take many hours due to Qt compilation */
+    timeout(time: 48, unit: 'HOURS')
+    /* manage how many builds we keep */
+    buildDiscarder(logRotator(
+      numToKeepStr: '5',
+      daysToKeepStr: '30',
+      artifactNumToKeepStr: '2',
+    ))
+    /* Allows combined build to copy */
+    copyArtifactPermission('/status-app/*')
+    /* Abort old PR builds. */
+    disableConcurrentBuilds(abortPrevious: isPRBuild)
+    disableRestartFromStage()
+  }
+
+  environment {
+    FDROIDDATA_PATH = "${env.WORKSPACE}/fdroiddata"
+  }
+
+  stages {
+
+    stage('Initialize') {
+      steps { script {
+        env.BUILD_TARGET_DISPLAY = params.BUILD_TARGET ?: 'default'
+        currentBuild.description = "Building: ${env.BUILD_TARGET_DISPLAY}"
+      } }
+    }
+
+    stage('Cleanup Workspace') {
+      steps {
+        sh './scripts/clean-git.sh'
+      }
+    }
+
+    stage('Clone fdroiddata') {
+      steps {
+        /* Fix permissions on files created by Docker from previous builds */
+        sh '''
+          if [ -d "${FDROIDDATA_PATH}" ]; then
+            docker run --rm -v "${WORKSPACE}:/workspace" alpine:latest \
+              sh -c "rm -rf /workspace/fdroiddata" || true
+          fi
+        '''
+        sh "git clone --branch '${params.FDROIDDATA_BRANCH}' '${params.FDROIDDATA_REPO}' ${env.FDROIDDATA_PATH}"
+      }
+    }
+
+    stage('Build F-Droid') {
+      steps {
+        script {
+          def buildArgs = params.BUILD_TARGET ? params.BUILD_TARGET : ''
+          sh """
+            export FDROIDDATA_PATH=${env.FDROIDDATA_PATH}
+            bash ./scripts/fdroid-local-build.sh ${buildArgs}
+          """
+        }
+      }
+    }
+
+    stage('Package') {
+      steps {
+        script {
+          sh 'mkdir -p pkg'
+          /* Copy APK from fdroiddata output directories */
+          sh """
+            if ls ${env.FDROIDDATA_PATH}/unsigned/*.apk 1>/dev/null 2>&1; then
+              cp -v ${env.FDROIDDATA_PATH}/unsigned/*.apk pkg/
+            elif ls ${env.FDROIDDATA_PATH}/tmp/*.apk 1>/dev/null 2>&1; then
+              cp -v ${env.FDROIDDATA_PATH}/tmp/*.apk pkg/
+            else
+              echo "No APK files found in unsigned/ or tmp/"
+              exit 1
+            fi
+          """
+          /* Find the APK file name for archiving */
+          env.STATUS_FDROID_APK = sh(
+            script: "ls pkg/*.apk | head -1",
+            returnStdout: true
+          ).trim()
+        }
+      }
+    }
+
+    stage('Sign') {
+      steps {
+        script {
+          def credType = creds.develOrRelease()
+          withCredentials([
+            file(
+              credentialsId: "status-app-${credType}-keystore",
+              variable: 'STATUS_APP_KEYSTORE_PATH'
+            ),
+            string(
+              credentialsId: "status-app-${credType}-keystore-password",
+              variable: 'STATUS_APP_KEYSTORE_PASSWORD'
+            ),
+            usernamePassword(
+              credentialsId: "status-app-${credType}-keystore-key",
+              usernameVariable: 'STATUS_APP_KEY_ALIAS',
+              passwordVariable: 'STATUS_APP_KEY_PASSWORD'
+            )
+          ]) {
+            sh '''
+              apksigner sign \
+                --ks "${STATUS_APP_KEYSTORE_PATH}" \
+                --ks-pass env:STATUS_APP_KEYSTORE_PASSWORD \
+                --ks-key-alias "${STATUS_APP_KEY_ALIAS}" \
+                --key-pass env:STATUS_APP_KEY_PASSWORD \
+                "${STATUS_FDROID_APK}"
+            '''
+          }
+        }
+      }
+    }
+
+    stage('Upload') {
+      steps {
+        script {
+          env.PKG_URL = s5cmd.upload(env.STATUS_FDROID_APK)
+          descLinks['F-Droid APK'] = env.PKG_URL
+        }
+      }
+    }
+
+    stage('Archive') {
+      steps {
+        archiveArtifacts artifacts: 'pkg/*.apk', fingerprint: true
+      }
+    }
+  }
+
+  post {
+    always { script {
+      jenkins.setBuildDesc(descLinks)
+    } }
+    success { script { github.notifyPR(true) } }
+    failure { script { github.notifyPR(false) } }
+    cleanup {
+      /* Stop and remove any lingering fdroid build containers */
+      sh '''
+        docker ps -aq --filter "name=fdroid-local-build" | xargs -r docker rm -f || true
+      '''
+      /* Fix permissions on files created by Docker before cleanWs */
+      sh '''
+        if [ -d "${WORKSPACE}/fdroiddata" ]; then
+          docker run --rm -v "${WORKSPACE}:/workspace" alpine:latest \
+            sh -c "chmod -R 777 /workspace/fdroiddata" || true
+        fi
+      '''
+      cleanWs(disableDeferredWipeout: true)
+    }
+  }
+}

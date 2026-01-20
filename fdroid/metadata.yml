@@ -1,0 +1,172 @@
+AntiFeatures:
+  NonFreeNet:
+    en-US: Relies on centralized services like Infura for blockchain interactions,
+      making it dependent on non-libre infrastructure.
+  TetheredNet:
+    en-US: Messaging and user profiles are stored on Waku servers rather than being
+      fully peer-to-peer, requiring a connection to a specific service instance.
+  Tracking:
+    en-US: Collects and processes IP addresses, wallet addresses, and transaction
+      details via the API Proxy Server. Data is shared with third-party services like
+      Infura, Grove, and Cryptocompare.
+Categories:
+  - Connectivity
+  - Messaging
+  - Money
+  - Security
+License: MPL-2.0
+AuthorName: Status Research & Development GmbH
+AuthorEmail: siddarth@status.im
+AuthorWebSite: https://status.app
+WebSite: https://status.app
+SourceCode: https://github.com/status-im/status-app
+IssueTracker: https://github.com/status-im/status-app/issues
+Changelog: https://github.com/status-im/status-app/releases
+
+AutoName: Status
+
+RepoType: git
+Repo: https://github.com/status-im/status-app.git
+
+Builds:
+  - versionName: 2.36.1
+    versionCode: 29498842
+    commit: 47482570fcdedc23f18ddbac2062fbc1e901ee6d
+    timeout: 86400
+    submodules: true
+    sudo:
+      - apt-get update
+      - apt-get install -y build-essential cmake ninja-build git curl wget unzip xz-utils
+        file pkg-config python3 python3-pip autoconf automake libtool flex bison gperf
+        ruby ca-certificates gnupg2 locales perl golang-go
+      - apt-get install -y libgl1-mesa-dev libglu1-mesa-dev freeglut3-dev libfontconfig1-dev
+        libfreetype6-dev libx11-dev libx11-xcb-dev libxext-dev libxfixes-dev libxi-dev
+        libxrender-dev libxcb1-dev libxcb-glx0-dev libxcb-keysyms1-dev libxcb-image0-dev
+        libxcb-shm0-dev libxcb-icccm4-dev libxcb-sync-dev libxcb-xfixes0-dev libxcb-shape0-dev
+        libxcb-randr0-dev libxcb-render-util0-dev libxcb-xinerama0-dev libxcb-xkb-dev
+        libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libssl-dev libsqlite3-dev
+        libjpeg-dev libpng-dev libicu-dev libdbus-1-dev libnss3-dev libcups2-dev libpulse-dev
+        libasound2-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev protobuf-compiler
+        libprotobuf-dev libclang-dev llvm-dev
+      - apt-get install -y libxcursor-dev libxcomposite-dev libxdamage-dev libxrandr-dev
+        libxtst-dev libxss-dev libevent-dev libcap-dev libudev-dev libpci-dev libegl1-mesa-dev
+        nodejs libatspi2.0-dev libmtdev-dev libinput-dev libdrm-dev libgbm-dev
+      - apt-get install -y nasm yasm
+      - sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
+    patch:
+      - fix-versioncode.patch
+      - add-fdroid-apk-detection.patch
+    output: mobile/build/android/qt6/android-build/build/outputs/apk/fdroid/android-build-fdroid-unsigned.apk
+    srclibs:
+      - Qt@v6.9.2
+      - OpenSSL@openssl-3.0.15
+      - Nim@v2.2.4
+    prebuild:
+      - mkdir -p $HOME/qt/6.9.2
+      - sed -i 's/buildTypes {/buildTypes { fdroid { debuggable = false; minifyEnabled
+        = false }/' mobile/android/qt6/build.gradle
+      - "printf '\\n.PHONY: apk-fdroid\\napk-fdroid:\\n\\t@$(MAKE) GRADLE_TARGETS=assembleFdroid\
+        \ $(TARGET)\\n' >> mobile/Makefile"
+      - cd $$Nim$$ && sh build_all.sh
+      - cd $$Qt$$
+      - perl init-repository --module-subset=qtbase,qtdeclarative,qtsvg,qtimageformats,qtmultimedia,qtshadertools,qt5compat,qtwebview,qttools,qtscxml
+    scanignore:
+      - test/e2e/
+      - vendor/
+      - mobile/vendors/
+    build:
+      - export FDROID_VERSION_CODE=29498842
+      - export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
+      - export ANDROID_SDK_ROOT=/opt/android-sdk
+      - export ANDROID_HOME=/opt/android-sdk
+      - export ANDROID_NDK_ROOT=/opt/android-sdk/ndk/27.2.12479018
+      - export ANDROID_NDK_HOME=/opt/android-sdk/ndk/27.2.12479018
+      - export ANDROID_PLATFORM=android-35
+      - export ANDROID_API=35
+      - export PATH="$$Nim$$/bin:$PATH"
+      - export BUILD_DIR=$(pwd)
+      - mkdir -p $HOME/tmp && export TMPDIR=$HOME/tmp
+      - echo "=== Building OpenSSL for Android ==="
+      - cd $$OpenSSL$$
+      - export PATH=$ANDROID_NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin:$PATH
+      - ./Configure android-arm64 -D__ANDROID_API__=24 --prefix=$HOME/openssl --openssldir=$HOME/openssl
+        no-shared no-tests
+      - make -j$(nproc) 2>&1 | tail -100
+      - make install_sw > /dev/null
+      - cd $BUILD_DIR
+      - export OPENSSL_ROOT_DIR=$HOME/openssl
+      - df -h && echo "=== Starting Qt host build ==="
+      - mkdir -p build_qt_host && cd build_qt_host
+      - $$Qt$$/configure -prefix $HOME/qt/6.9.2/gcc_64 -release -opensource -confirm-license
+        -nomake examples -nomake tests -skip qtwebengine -skip qtdoc -skip qt3d -skip
+        qtcharts -skip qtcoap -skip qtconnectivity -skip qtdatavis3d -skip qtgraphs
+        -skip qtgrpc -skip qthttpserver -skip qtlanguageserver -skip qtlocation -skip
+        qtlottie -skip qtmqtt -skip qtnetworkauth -skip qtopcua -skip qtpositioning
+        -skip qtquick3d -skip qtquick3dphysics -skip qtquickeffectmaker -skip qtquicktimeline
+        -skip qtremoteobjects -skip qtsensors -skip qtserialbus -skip
+        qtserialport -skip qtspeech -skip qtvirtualkeyboard -skip qtwebchannel -skip
+        qtwebsockets -- -DCMAKE_BUILD_TYPE=Release -DCMAKE_MESSAGE_LOG_LEVEL=WARNING
+        -Wno-dev
+      - cmake --build . --parallel $(nproc) 2>&1 | tail -500
+      - cmake --install . > /dev/null
+      - cd $BUILD_DIR && rm -rf build_qt_host && rm -rf $HOME/tmp/* && df -h
+      - echo "=== Starting Qt Android build ==="
+      - mkdir -p build_qt_android && cd build_qt_android
+      - $$Qt$$/configure -prefix $HOME/qt/6.9.2/android_arm64_v8a -release -opensource
+        -confirm-license -nomake examples -nomake tests -platform android-clang -skip
+        qtwebengine -skip qtdoc -skip qt3d -skip qtcharts -skip qtcoap -skip qtconnectivity
+        -skip qtdatavis3d -skip qtgraphs -skip qtgrpc -skip qthttpserver -skip qtlanguageserver
+        -skip qtlocation -skip qtlottie -skip qtmqtt -skip qtnetworkauth -skip qtopcua
+        -skip qtpositioning -skip qtquick3d -skip qtquick3dphysics -skip qtquickeffectmaker
+        -skip qtquicktimeline -skip qtremoteobjects -skip qtsensors
+        -skip qtserialbus -skip qtserialport -skip qtspeech -skip qtvirtualkeyboard
+        -skip qtwebchannel -skip qtwebsockets -android-ndk $ANDROID_NDK_ROOT -android-sdk
+        $ANDROID_SDK_ROOT -qt-host-path $HOME/qt/6.9.2/gcc_64 -android-abis arm64-v8a
+        -openssl-linked -- -DOPENSSL_ROOT_DIR=$HOME/openssl -DCMAKE_MESSAGE_LOG_LEVEL=WARNING
+        -Wno-dev
+      - cmake --build . --parallel $(nproc) 2>&1 | tail -500
+      - cmake --install . > /dev/null
+      - cd $BUILD_DIR && rm -rf build_qt_android && rm -rf $HOME/tmp/* && df -h
+      - echo "=== Cleaning Qt source tree ==="
+      - find $$Qt$$ -name "*.o" -delete 2>/dev/null || true
+      - rm -rf $$Qt$$/.git $$Qt$$/qtwebengine 2>/dev/null || true
+      - df -h && echo "=== Starting Status app build ==="
+      - export QT_HOST_PATH=$HOME/qt/6.9.2/gcc_64
+      - export QTDIR=$HOME/qt/6.9.2/android_arm64_v8a
+      - export QT_ANDROID_PATH=$HOME/qt/6.9.2/android_arm64_v8a
+      - export QMAKE=$HOME/qt/6.9.2/android_arm64_v8a/bin/qmake
+      - export PATH="$HOME/qt/6.9.2/gcc_64/bin:$HOME/qt/6.9.2/android_arm64_v8a/bin:$PATH"
+      - export CMAKE_PREFIX_PATH=$HOME/qt/6.9.2/android_arm64_v8a
+      - export Qt6_DIR=$HOME/qt/6.9.2/android_arm64_v8a/lib/cmake/Qt6
+      - export QT_PLUGIN_PATH=$HOME/qt/6.9.2/gcc_64/plugins
+      - export PKG_CONFIG_PATH=$HOME/qt/6.9.2/android_arm64_v8a/lib/pkgconfig
+      - export QT_ANDROID_DIR=$HOME/qt/6.9.2/android_arm64_v8a/src/android/java
+      - export GOPATH=$HOME/go
+      - export PATH="$GOPATH/bin:$PATH"
+      - go install google.golang.org/protobuf/cmd/protoc-gen-go@latest
+      - ulimit -n 65536 || true
+      - export USE_SYSTEM_NIM=1
+      - echo "=== Installing Nim dependencies ==="
+      - make deps
+      - make -C mobile apk-fdroid BUILD_VARIANT=release ARCH=arm64 V=3
+
+MaintainerNotes: |-
+  Status App requires Qt 6.9.2 built from source for Android. The build process:
+  1. Builds OpenSSL 3.0.15 for Android arm64-v8a
+  2. Builds Qt 6.9.2 for Linux host (required for cross-compilation tools)
+  3. Builds Qt 6.9.2 for Android arm64-v8a with OpenSSL
+  4. Builds the Status app using the Qt Android toolchain
+
+  Full build takes around 2 hours depending on host resources.
+
+  Dependencies:
+  - Qt 6.9.2 (built from source via srclib)
+  - Nim 2.2.4 (built from source via srclib)
+  - Go (from Debian)
+  - Android SDK (API 35) and NDK (27.2.12479018)
+  - OpenSSL 3.0.15 (built from source via srclib)
+
+AutoUpdateMode: None
+UpdateCheckMode: None
+CurrentVersion: 2.36.1
+CurrentVersionCode: 29498842
