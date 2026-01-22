@@ -306,7 +306,7 @@ FetchContent_Declare(
   MobileUI
 
   GIT_REPOSITORY https://github.com/status-im/MobileUI.git
-  GIT_TAG c8ac952179e91ff2643611b731f06dc6af06305c
+  GIT_TAG 5dabaf4f35d36f663e378261eaaaea1d16d3c5bd
 )
 FetchContent_MakeAvailable(MobileUI)
 
