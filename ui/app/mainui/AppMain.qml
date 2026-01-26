@@ -1802,9 +1802,9 @@ Item {
                     Binding on active {
                         when: appView.currentIndex === Constants.appViewStackIndex.browser
                         value: d.isBrowserEnabled && !localAppSettings.testEnvironment
-                        restoreMode: Binding.RestoreNone
                     }
 
+                    active: false
                     sourceComponent: appMain.rootStore.thirdpartyServicesEnabled ? browserLayout: browserPrivacyWall
 
                     Component {
