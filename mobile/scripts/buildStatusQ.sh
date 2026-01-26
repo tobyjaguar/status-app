@@ -31,7 +31,6 @@ cmake -S "${STATUSQ}" -B "${BUILD_DIR}" \
     -DSTATUSQ_STATIC_LIB=${STATIC_LIB} \
     -DSTATUSQ_TESTMODE=$([[ "${STATUSQ_TESTMODE}" == "true" ]] && echo ON || echo OFF)
 
-make -C "${BUILD_DIR}" qzxing -j "$(nproc)"
 make -C "${BUILD_DIR}" SCodes -j "$(nproc)"
 make -C "${BUILD_DIR}" StatusQ -j "$(nproc)"
 
@@ -44,7 +43,6 @@ ZXING_LIB=$(find "${BUILD_DIR}" -name "libZXing.a")
 ZXING_LIBSO=$(find "${BUILD_DIR}" -name "libZXing.so")
 
 cp "${STATUSQ_LIB}" "${LIB_DIR}/libStatusQ${LIB_SUFFIX}${LIB_EXT}"
-cp "${QZXING_LIB}" "${LIB_DIR}/libqzxing.a"
 cp "${SCODES_LIB}" "${LIB_DIR}/libSCodes.a"
 if [ -f "${ZXING_LIB}" ]; then
     cp "${ZXING_LIB}" "${LIB_DIR}/libZXing.a"
