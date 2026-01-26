@@ -510,7 +510,7 @@ StatusSectionLayout {
             onReadMoreClicked: {
                 d.callLaterMarkAsSeen()
                 root.activityCenterStore.markActivityCenterNotificationRead(parent.notification.id)
-                Global.openNewsMessagePopupRequested(parent.notification, parent.notification.id)
+                Global.openNewsMessagePopupRequested(parent.notification)
                 // TODO figure out if we want the link
                 Global.addCentralizedMetricIfEnabled("news-info-opened", {"news-link": parent.notification.link})
 

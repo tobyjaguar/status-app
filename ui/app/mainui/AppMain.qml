@@ -18,6 +18,9 @@ import AppLayouts.Market
 import AppLayouts.Market.stores
 import AppLayouts.Wallet.services.dapps
 import AppLayouts.HomePage
+import AppLayouts.ActivityCenter.helpers
+import AppLayouts.ActivityCenter.panels
+import AppLayouts.ActivityCenter.adaptors
 
 import utils
 import shared
@@ -64,7 +67,7 @@ import SortFilterProxyModel
 
 Item {
     id: appMain
-    
+
     // Primary store container — all additional stores should be initialized under this root
     readonly property AppStores.RootStore rootStore: AppStores.RootStore {
         localBackupEnabled: appMain.featureFlagsStore.localBackupEnabled
@@ -1227,16 +1230,6 @@ Item {
         }
     }
 
-    // Provides the section-specific content rendered in the left floating panel.
-    // This is the only instance of the floating panel content and is shared
-    // across layouts by being reparented internally via a LayoutItemProxy.
-    // TODO(#18908): Replace this inline Item with a dedicated `ActivityCenterPanel` component.
-    readonly property Item activityCenterPanel: Item {
-        id: activityCenterPanelItem
-
-        anchors.fill: parent
-    }
-
     ColumnLayout {
         anchors.fill: parent
         anchors.leftMargin: sidebar.alwaysVisible ? sidebar.width : undefined
@@ -1453,747 +1446,941 @@ Item {
         }
 
         Item {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
+            id: mainLayoutItem
 
-            StackLayout {
-                id: appView
+            Layout.fillHeight: true
+            Layout.fillWidth: true
+
+            readonly property bool isPortraitMode: appMain.width < ThemeUtils.portraitBreakpoint.width
+
+            property bool openACCenterPanel: false
+
+            // By design, width of the left panel when expanded while the floating panel is open.
+            readonly property int extendedLeftPanelWidth: 344
+
+            readonly property int leftPanelWidthOverride: openACCenterPanel ? extendedLeftPanelWidth : 0
+
+            // Container for the Activity Center Area in Landscape
+            Rectangle {
+                property bool openPanel: !mainLayoutItem.isPortraitMode ? mainLayoutItem.openACCenterPanel : false
+
+                // Keep alive while closing animation
+                property bool _shown: openPanel
+
+                // Layout
+                z: sectionLayout.z + 1
+                color: Theme.palette.transparent
+                height: parent.height
+                width: parent.extendedLeftPanelWidth
+                clip: true
+                visible: _shown
+
+                // For animating it on open and close
+                y: openPanel ? 0 : height
+
+                // Open / Close animation
+                Behavior on y {
+                    NumberAnimation {
+                        duration: ThemeUtils.AnimationDuration.VerySlow
+                        easing.type: Easing.OutCubic
+                    }
+                }
+
+                // When close finishe, finally hide, no more inputs to capture
+                onYChanged: {
+                    if (!openPanel && y >= height) {
+                        // Ensure the slide to bottom has been finished
+                        _shown = false
+                    }
+                }
+
+                // Drives animation
+                onOpenPanelChanged: {
+                    if (openPanel) _shown = true
+                }
+
+                LayoutItemProxy {
+                    anchors.fill: parent
+                    anchors.topMargin: Theme.halfPadding
+                    anchors.rightMargin: Theme.halfPadding
+                    target: acPanelItem
+                }
+            }
+
+            // Management of open/close AC popup in case of portrait mode
+            onOpenACCenterPanelChanged: {
+                if(isPortraitMode && openACCenterPanel) {
+                    acPortraitPopup.open()
+                } else if (isPortraitMode && !openACCenterPanel) {
+                    acPortraitPopup.close()
+                }
+            }
+
+            // Ensure closing the popup when changing from portrait to landscape
+            onIsPortraitModeChanged: {
+                if(!isPortraitMode) {
+                    acPortraitPopup.close()
+                }
+            }
+
+            // Container for the Activity Center Area in Portrait
+            StatusDialog {
+                id: acPortraitPopup
+                parent: Overlay.overlay
+                modal: true
+                focus: true
+
+                padding: 0
+                margins: 0
+                bottomPadding: 0
+                topPadding: 0
+
+                closePolicy: Popup.CloseOnPressOutside | Popup.CloseOnEscape
+                fillHeightOnBottomSheet: true
+
+                width: parent.width
+                height: parent.height - 2 * Theme.padding
+
+                header: null
+                footer: null
+                contentItem: LayoutItemProxy {
+                    target: acPanelItem
+                    anchors.fill: parent
+                }
+
+                // Sync the main property when autoclose
+                onClosed: { mainLayoutItem.openACCenterPanel = false }
+            }
+
+            ActivityCenterPanel {
+                id: acPanelItem
+
+                readonly property ActivityCenterAdaptor adaptor: ActivityCenterAdaptor {
+                    contactsModel: appMain.contactsStore.contactsModel
+                    notifications: appMain.activityCenterStore.activityCenterNotifications
+
+                    getCommunityDetails: function(communityId) {
+                        return appMain.rootChatStore.getCommunityDetailsAsJson(communityId)
+                    }
+                    getChatDetails: function(chatId) {
+                        return appMain.rootChatStore.getChatDetails(chatId)
+                    }
+
+                    onPopulateContactDetailsRequested: (contactId) => appMain.contactsStore.populateContactDetails(contactId)
+                }
+
+                backgroundColor: Theme.palette.statusAppLayout.backgroundColor
+                background: Rectangle {
+                    color: parent.backgroundColor
+                    radius: Theme.radius
+                }
+
+                hasAdmin: appMain.activityCenterStore.adminCount > 0
+                hasReplies: appMain.activityCenterStore.repliesCount > 0
+                hasMentions: appMain.activityCenterStore.mentionsCount > 0
+                hasContactRequests: appMain.activityCenterStore.contactRequestsCount > 0
+                hasMembership: appMain.activityCenterStore.membershipCount > 0
+                activeGroup: appMain.activityCenterStore.activeNotificationGroup
+
+                hasUnreadNotifications: appMain.activityCenterStore.unreadNotificationsCount > 0
+                readNotificationsStatus: appMain.activityCenterStore.activityCenterReadType
+                notificationsModel: adaptor.model
+                newsSettingsStatus: appMain.notificationsStore.notificationsSettings.notifSettingStatusNews
+                newsEnabledViaRSS: appMain.privacyStore.isStatusNewsViaRSSEnabled
+
+                onMoreOptionsRequested: console.warn("TODO: ActivityCenterPanel::onMoreOptionsRequested")
+                onCloseRequested: mainLayoutItem.openACCenterPanel = false
+                onMarkAllAsReadRequested: appMain.activityCenterStore.markAllActivityCenterNotificationsRead()
+                onHideShowReadNotificationsRequested: (hideReadNotifications) => {
+                                                          appMain.activityCenterStore.setActivityCenterReadType(!hideReadNotifications ?
+                                                                                                                    ActivityCenterTypes.ActivityCenterReadType.Unread :
+                                                                                                                    ActivityCenterTypes.ActivityCenterReadType.All)
+                                                      }
+                onSetActiveGroupRequested: (group) => {
+                                               appMain.activityCenterStore.setActiveNotificationGroup(group)
+                                           }
+                onFetchMoreNotificationsRequested: appMain.activityCenterStore.fetchActivityCenterNotifications()
+                onEnableNewsViaRSSRequested: appMain.privacyStore.setNewsRSSEnabled(true)
+                onEnableNewsRequested: appMain.notificationsStore.notificationsSettings.notifSettingStatusNews = Constants.settingsSection.notifications.sendAlertsValue
+
+                // Card Interactions
+                onAvatarClicked: (avatarId) => { Global.openProfilePopup(avatarId) }
+                onRedirectToDetails: (sectionId, subsectionId, subsectionItemId) => {
+                                         appMain.rootStore.setNavToMsgDetailsFlag(true) // It covers in-app link navigation in portrait mode
+                                         appMain.activityCenterStore.switchTo(sectionId, subsectionId, subsectionItemId)
+
+                                         // Guard in case of portrait
+                                         acPortraitPopup.close()
+                                     }
+                onRedirectToSection: (sectionId) => {
+                                         appMain.changeAppSectionBySectionId(sectionId)
+
+                                         // Guard in case of portrait
+                                         acPortraitPopup.close()
+                                     }
+                onRedirectToPopup: (notification) => {
+                                       // Right now, this is the only popup open, when more, we can add a popup type to determine it
+                                       Global.openNewsMessagePopupRequested(notification)
+
+                                       // Guard in case of portrait
+                                       acPortraitPopup.close()
+                                   }
+
+                // Quick actions
+                // NOTE: These are now just quick actions specific for `Contact Requests`, if more quick actions are introduced,
+                // this will need some generalization rule / implementation
+                onAcceptRequested: (avatarId, actionId) => {
+                                       appMain.contactsStore.acceptContactRequest(avatarId, actionId)
+                                   }
+
+                onDeclineRequested: (avatarId, actionId) => {
+                                        appMain.contactsStore.dismissContactRequest(avatarId, actionId)
+                                    }
+                }
+
+            Item {
+                id: sectionLayout
                 anchors.fill: parent
 
-                currentIndex: {
-                    switch (d.activeSectionType) {
-                    case Constants.appSection.homePage:
-                        return Constants.appViewStackIndex.homePage
-                    case Constants.appSection.chat:
-                        return Constants.appViewStackIndex.chat
-                    case Constants.appSection.community:
-                        for (let i = this.children.length - 1; i >= 0; i--) {
-                            var obj = this.children[i]
-                            if (obj && obj.sectionId && obj.sectionId === appMain.rootStore.activeSectionId) {
-                                return i
-                            }
-                        }
-                        // Should never be here, correct index must be returned from the for loop above
-                        console.error("Wrong section type:", d.activeSectionType,
-                                      "or section id: ", appMain.rootStore.activeSectionId)
-                        return Constants.appViewStackIndex.community
-                    case Constants.appSection.communitiesPortal:
-                        return Constants.appViewStackIndex.communitiesPortal
-                    case Constants.appSection.wallet:
-                        return Constants.appViewStackIndex.wallet
-                    case Constants.appSection.profile:
-                        return Constants.appViewStackIndex.profile
-                    case Constants.appSection.browser:
-                        return Constants.appViewStackIndex.browser
-                    case Constants.appSection.node:
-                        return Constants.appViewStackIndex.node
-                    case Constants.appSection.market:
-                        return Constants.appViewStackIndex.market
-                    case Constants.appSection.activityCenter:
-                        return Constants.appViewStackIndex.activityCenter
-                    default:
-                        // We should never end up here
-                        console.error("AppMain: Unknown section type")
-                    }
-                }
-                onCurrentIndexChanged: {
-                    if (d.activeSectionType === Constants.appSection.chat || d.activeSectionType === Constants.appSection.community) {
-                        if (d.maybeDisplayIntroduceYourselfPopup()) {
-                            // we displayed the popup, so we should not display the enable message backup popup
-                            return
-                        }
-                        popupRequestsHandler.maybeDisplayEnableMessageBackupPopup()
-                    }
-                }
+                StackLayout {
+                    id: appView
+                    anchors.fill: parent
 
-                // NOTE:
-                // If we ever change stack layout component order we need to updade
-                // Constants.appViewStackIndex accordingly
-
-                Loader {
-                    id: homePageLoader
-                    focus: active
-                    active: appMain.featureFlagsStore.homePageEnabled && appView.currentIndex === Constants.appViewStackIndex.homePage
-
-                    sourceComponent: HomePage {
-                        id: homePage
-
-                        objectName: "homeContainer"
-
-                        HomePageAdaptor {
-                            id: homePageAdaptor
-                            readonly property bool sectionsLoaded: appMain.rootStore.sectionsLoaded
-
-                            sectionsBaseModel: sectionsLoaded ? appMain.rootStore.sectionsModel : null
-                            chatsBaseModel: sectionsLoaded ? appMain.rootChatStore.chatSectionModuleModel
-                                                           : null
-                            chatsSearchBaseModel: sectionsLoaded && !!rootStore.chatSearchModel ? rootStore.chatSearchModel : null
-                            walletsBaseModel: sectionsLoaded ? WalletStores.RootStore.accounts : null
-                            dappsBaseModel: dAppsServiceLoader.active && dAppsServiceLoader.item ? dAppsServiceLoader.item.dappsModel : null
-
-                            showEnabledSectionsOnly: true
-                            marketEnabled: appMain.featureFlagsStore.marketEnabled
-                            browserEnabled: d.isBrowserEnabled
-
-                            syncingBadgeCount: d.syncingBadgeCount
-                            messagingBadgeCount: contactsModelAdaptor.pendingReceivedRequestContacts.count
-                            showBackUpSeed: !appMain.privacyStore.mnemonicBackedUp
-                            backUpSeedBadgeCount: appMain.profileStore.userDeclinedBackupBanner ? 0 : showBackUpSeed
-                            keycardEnabled: appMain.featureFlagsStore.keycardEnabled
-
-                            searchPhrase: homePage.searchPhrase
-
-                            profileId: appMain.profileStore.pubKey
-
-                            // no automatic propagation to QtObject, needs to be specified explicitely
-                            Theme.style: appMain.Theme.style
-                        }
-
-                        homePageEntriesModel: homePageAdaptor.homePageEntriesModel
-                        sectionsModel: homePageAdaptor.sectionsModel
-                        pinnedModel: homePageAdaptor.pinnedModel
-
-                        onItemActivated: function(key, sectionType, itemId) {
-                            homePageAdaptor.setTimestamp(key, new Date().valueOf())
-
-                            if (sectionType === -1) { // search
-                                const [sectionId, chatId] = key.split(";")
-                                return rootStore.setActiveSectionChat(sectionId, chatId)
-                            } else if (sectionType === Constants.appSection.profile) {
-                                if (itemId == Constants.settingsSubsection.backUpSeed) {
-                                    return Global.openBackUpSeedPopup()
-                                } else if (itemId == Constants.settingsSubsection.signout) {
-                                    return Global.quitAppRequested()
+                    currentIndex: {
+                        switch (d.activeSectionType) {
+                        case Constants.appSection.homePage:
+                            return Constants.appViewStackIndex.homePage
+                        case Constants.appSection.chat:
+                            return Constants.appViewStackIndex.chat
+                        case Constants.appSection.community:
+                            for (let i = this.children.length - 1; i >= 0; i--) {
+                                var obj = this.children[i]
+                                if (obj && obj.sectionId && obj.sectionId === appMain.rootStore.activeSectionId) {
+                                    return i
                                 }
                             }
+                            // Should never be here, correct index must be returned from the for loop above
+                            console.error("Wrong section type:", d.activeSectionType,
+                                          "or section id: ", appMain.rootStore.activeSectionId)
+                            return Constants.appViewStackIndex.community
+                        case Constants.appSection.communitiesPortal:
+                            return Constants.appViewStackIndex.communitiesPortal
+                        case Constants.appSection.wallet:
+                            return Constants.appViewStackIndex.wallet
+                        case Constants.appSection.profile:
+                            return Constants.appViewStackIndex.profile
+                        case Constants.appSection.browser:
+                            return Constants.appViewStackIndex.browser
+                        case Constants.appSection.node:
+                            return Constants.appViewStackIndex.node
+                        case Constants.appSection.market:
+                            return Constants.appViewStackIndex.market
+                        case Constants.appSection.activityCenter:
+                            return Constants.appViewStackIndex.activityCenter
+                        default:
+                            // We should never end up here
+                            console.error("AppMain: Unknown section type")
+                        }
+                    }
+                    onCurrentIndexChanged: {
+                        if (d.activeSectionType === Constants.appSection.chat || d.activeSectionType === Constants.appSection.community) {
+                            if (d.maybeDisplayIntroduceYourselfPopup()) {
+                                // we displayed the popup, so we should not display the enable message backup popup
+                                return
+                            }
+                            popupRequestsHandler.maybeDisplayEnableMessageBackupPopup()
+                        }
+                    }
 
-                            let subsection = itemId
-                            let subSubsection = -1
-                            let data = {}
+                    // NOTE:
+                    // If we ever change stack layout component order we need to updade
+                    // Constants.appViewStackIndex accordingly
 
-                            if (sectionType === Constants.appSection.wallet && !!itemId) {
-                                subsection = WalletLayout.LeftPanelSelection.Address
-                                subSubsection = WalletLayout.RightPanelSelection.Assets
-                                data = { address: itemId }
+                    Loader {
+                        id: homePageLoader
+                        focus: active
+                        active: appMain.featureFlagsStore.homePageEnabled && appView.currentIndex === Constants.appViewStackIndex.homePage
+
+                        sourceComponent: HomePage {
+                            id: homePage
+
+                            objectName: "homeContainer"
+
+                            HomePageAdaptor {
+                                id: homePageAdaptor
+                                readonly property bool sectionsLoaded: appMain.rootStore.sectionsLoaded
+
+                                sectionsBaseModel: sectionsLoaded ? appMain.rootStore.sectionsModel : null
+                                chatsBaseModel: sectionsLoaded ? appMain.rootChatStore.chatSectionModuleModel
+                                                               : null
+                                chatsSearchBaseModel: sectionsLoaded && !!rootStore.chatSearchModel ? rootStore.chatSearchModel : null
+                                walletsBaseModel: sectionsLoaded ? WalletStores.RootStore.accounts : null
+                                dappsBaseModel: dAppsServiceLoader.active && dAppsServiceLoader.item ? dAppsServiceLoader.item.dappsModel : null
+
+                                showEnabledSectionsOnly: true
+                                marketEnabled: appMain.featureFlagsStore.marketEnabled
+                                browserEnabled: d.isBrowserEnabled
+
+                                syncingBadgeCount: d.syncingBadgeCount
+                                messagingBadgeCount: contactsModelAdaptor.pendingReceivedRequestContacts.count
+                                showBackUpSeed: !appMain.privacyStore.mnemonicBackedUp
+                                backUpSeedBadgeCount: appMain.profileStore.userDeclinedBackupBanner ? 0 : showBackUpSeed
+                                keycardEnabled: appMain.featureFlagsStore.keycardEnabled
+
+                                searchPhrase: homePage.searchPhrase
+
+                                profileId: appMain.profileStore.pubKey
+
+                                // no automatic propagation to QtObject, needs to be specified explicitely
+                                Theme.style: appMain.Theme.style
                             }
 
-                            globalConns.onAppSectionBySectionTypeChanged(sectionType, subsection, subSubsection, data)
-                        }
-                        onItemPinRequested: function(key, pin) {
-                            homePageAdaptor.setPinned(key, pin)
-                            if (pin)
-                                homePageAdaptor.setTimestamp(key, new Date().valueOf()) // update the timestamp so that the pinned dock items are sorted by their recency
-                        }
-                        onDappDisconnectRequested: function(dappUrl) {
-                            dappMetrics.logNavigationEvent(DAppsMetrics.DAppsNavigationAction.DAppDisconnectInitiated)
-                            dAppsServiceLoader.dappDisconnectRequested(dappUrl)
-                        }
-                    }
-                }
+                            homePageEntriesModel: homePageAdaptor.homePageEntriesModel
+                            sectionsModel: homePageAdaptor.sectionsModel
+                            pinnedModel: homePageAdaptor.pinnedModel
 
-                Loader {
-                    active: false
-                    sourceComponent: {
-                        if (appMain.rootChatStore.chatsLoadingFailed) {
-                            return errorStateComponent
-                        }
-                        if (appMain.rootStore.sectionsLoaded) {
-                            return personalChatLayoutComponent
-                        }
-                        return loadingStateComponent
-                    }
+                            onItemActivated: function(key, sectionType, itemId) {
+                                homePageAdaptor.setTimestamp(key, new Date().valueOf())
 
-                    // Do not unload section data from the memory in order not
-                    // to reset scroll, not send text input and etc during the
-                    // sections switching
-                    Binding on active {
-                        when: appView.currentIndex === Constants.appViewStackIndex.chat
-                        value: true
-                        restoreMode: Binding.RestoreNone
-                    }
-
-                    Component {
-                        id: loadingStateComponent
-                        Item {
-                            anchors.fill: parent
-
-                            Row {
-                                anchors.centerIn: parent
-                                spacing: 6
-                                StatusBaseText {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: qsTr("Loading sections...")
+                                if (sectionType === -1) { // search
+                                    const [sectionId, chatId] = key.split(";")
+                                    return rootStore.setActiveSectionChat(sectionId, chatId)
+                                } else if (sectionType === Constants.appSection.profile) {
+                                    if (itemId == Constants.settingsSubsection.backUpSeed) {
+                                        return Global.openBackUpSeedPopup()
+                                    } else if (itemId == Constants.settingsSubsection.signout) {
+                                        return Global.quitAppRequested()
+                                    }
                                 }
-                                LoadingAnimation { anchors.verticalCenter: parent.verticalCenter }
+
+                                let subsection = itemId
+                                let subSubsection = -1
+                                let data = {}
+
+                                if (sectionType === Constants.appSection.wallet && !!itemId) {
+                                    subsection = WalletLayout.LeftPanelSelection.Address
+                                    subSubsection = WalletLayout.RightPanelSelection.Assets
+                                    data = { address: itemId }
+                                }
+
+                                globalConns.onAppSectionBySectionTypeChanged(sectionType, subsection, subSubsection, data)
                             }
-                        }
-                    }
-
-                    Component {
-                        id: errorStateComponent
-                        Item {
-                            anchors.fill: parent
-                            StatusBaseText {
-                                text: qsTr("Error loading chats, try closing the app and restarting")
-                                anchors.centerIn: parent
-                            }
-                        }
-                    }
-
-                    Component {
-                        id: personalChatLayoutComponent
-
-                        ChatLayout {
-                            id: chatLayoutContainer
-
-                            showUsersList: appMain.accountSettingsStore.showUsersList
-                            onShowUsersListRequested:
-                                show => appMain.accountSettingsStore.setShowUsersList(show)
-
-                            isChatView: true
-                            rootStore: ChatStores.RootStore {
-                                contactsStore: appMain.contactsStore
-                                currencyStore: appMain.currencyStore
-                                communityTokensStore: appMain.communityTokensStore
-                                openCreateChat: createChatView.opened
-                                networkConnectionStore: appMain.networkConnectionStore
-                                isChatSectionModule: true
-                            }
-                            createChatPropertiesStore: appMain.createChatPropertiesStore
-                            tokensStore: appMain.tokensStore
-                            transactionStore: appMain.transactionStore
-                            walletAssetsStore: appMain.walletAssetsStore
-                            currencyStore: appMain.currencyStore
-                            networksStore: appMain.networksStore
-                            advancedStore: appMain.advancedStore
-                            emojiPopup: statusEmojiPopup.item
-                            stickersPopup: statusStickersPopupLoader.item
-                            sendViaPersonalChatEnabled: featureFlagsStore.sendViaPersonalChatEnabled
-                            disabledTooltipText: !appMain.networkConnectionStore.sendBuyBridgeEnabled ?
-                                                     appMain.networkConnectionStore.sendBuyBridgeToolTipText : ""
-                            paymentRequestFeatureEnabled: featureFlagsStore.paymentRequestEnabled
-
-                            mutualContactsModel: contactsModelAdaptor.mutualContacts
-
-                            // Unfurling related data:
-                            gifUnfurlingEnabled: appMain.sharedRootStore.gifUnfurlingEnabled
-                            neverAskAboutUnfurlingAgain: appMain.sharedRootStore.neverAskAboutUnfurlingAgain
-
-                            // Users related data
-                            usersModel: rootStore.usersStore.usersModel
-
-                            // Contacts related data:
-                            myPublicKey: appMain.contactsStore.myPublicKey
-
-                            // Navigation: Temporary solution that keeps ui navigation state when in-app links
-                            // are triggered and allow messaging details navigation in portrait
-                            navToMsgDetails: appMain.rootStore.navToMsgDetails
-
-                            onProfileButtonClicked: {
-                                Global.changeAppSectionBySectionType(Constants.appSection.profile);
-                            }
-
-                            onOpenAppSearch: {
-                                appSearch.openSearchPopup()
-                            }
-
-                            onBuyStickerPackRequested: popupRequestsHandler.sendModalHandler.buyStickerPack(packId, price)
-                            onTokenPaymentRequested: popupRequestsHandler.sendModalHandler.openTokenPaymentRequest(recipientAddress, tokenKey, rawAmount)
-
-                            // Unfurling related requests:
-                            onSetNeverAskAboutUnfurlingAgain: appMain.sharedRootStore.setNeverAskAboutUnfurlingAgain(neverAskAgain)
-
-                            onOpenGifPopupRequest: popupRequestsHandler.statusGifPopupHandler.openGifs(params, cbOnGifSelected, cbOnClose)
-
-                            // Edit group chat members signals:
-                            onGroupMembersUpdateRequested: rootStore.usersStore.groupMembersUpdateRequested(membersPubKeysList)
-
-                            // Contacts related requests:
-                            onChangeContactNicknameRequest: appMain.contactsStore.changeContactNickname(pubKey, nickname, displayName, isEdit)
-                            onRemoveTrustStatusRequest: appMain.contactsStore.removeTrustStatus(pubKey)
-                            onDismissContactRequest: appMain.contactsStore.dismissContactRequest(chatId, contactRequestId)
-                            onAcceptContactRequest: appMain.contactsStore.acceptContactRequest(chatId, contactRequestId)
-
-                            // Navigation: Temporary solution that keeps ui navigation state when in-app links
-                            // are triggered and allow messaging details navigation in portrait
-                            onNavToMsgDetailsRequested: navigate => appMain.rootStore.setNavToMsgDetailsFlag(navigate)
-
-                            // Floating panel
-                            leftFloatingPanelItem: appMain.activityCenterPanel
-                        }
-                    }
-                }
-
-                Loader {
-                    active: appView.currentIndex === Constants.appViewStackIndex.communitiesPortal
-                    sourceComponent: CommunitiesPortalLayout {
-                        anchors.fill: parent
-                        createCommunityEnabled: !SQUtils.Utils.isMobile
-                        communitiesStore: appMain.communitiesStore
-                        assetsModel: appMain.rootStore.globalAssetsModel
-                        collectiblesModel: appMain.rootStore.globalCollectiblesModel
-                        createCommunityBadgeVisible: !appMain.communitiesStore.createCommunityPopupSeen
-
-                        // Floating panel
-                        leftFloatingPanelItem: appMain.activityCenterPanel
-                    }
-                }
-
-                Loader {
-                    active: appView.currentIndex === Constants.appViewStackIndex.wallet
-                    sourceComponent: appMain.rootStore.thirdpartyServicesEnabled ? walletLayout: walletPrivacyWall
-
-                    Component {
-                        id: walletPrivacyWall
-
-                        WalletPrivacyWall {
-                            onOpenThirdpartyServicesInfoPopupRequested: popupRequestsHandler.thirdpartyServicesPopupHandler.openPopup()
-                            onOpenDiscussPageRequested: Global.requestOpenLink(Constants.statusDiscussPageUrl)
-                        }
-                    }
-
-                    Component {
-                        id: walletLayout
-
-                        WalletLayout {
-                            objectName: "walletLayoutReal"
-                            walletRootStore: WalletStores.RootStore
-                            sharedRootStore: appMain.sharedRootStore
-                            store: appMain.rootStore
-                            contactsStore: appMain.contactsStore
-                            communitiesStore: appMain.communitiesStore
-                            transactionStore: appMain.transactionStore
-                            emojiPopup: statusEmojiPopup.item
-                            networkConnectionStore: appMain.networkConnectionStore
-                            networksStore: appMain.networksStore
-                            appMainVisible: appMain.visible
-                            swapEnabled: featureFlagsStore.swapEnabled
-                            buyEnabled: featureFlagsStore.buyEnabled
-                            bridgeEnabled: featureFlagsStore.bridgeEnabled
-                            dAppsVisible: dAppsServiceLoader.item ? dAppsServiceLoader.item.serviceAvailableToCurrentAddress : false
-                            dAppsEnabled: dAppsServiceLoader.item ? dAppsServiceLoader.item.isServiceOnline : false
-                            dAppsModel: dAppsServiceLoader.item ? dAppsServiceLoader.item.dappsModel : null
-                            isKeycardEnabled: featureFlagsStore.keycardEnabled
-                            onDappListRequested: dappMetrics.logNavigationEvent(DAppsMetrics.DAppsNavigationAction.DAppListOpened)
-                            onDappConnectRequested: {
-                                dappMetrics.logNavigationEvent(DAppsMetrics.DAppsNavigationAction.DAppConnectInitiated)
-                                dAppsServiceLoader.dappConnectRequested()
+                            onItemPinRequested: function(key, pin) {
+                                homePageAdaptor.setPinned(key, pin)
+                                if (pin)
+                                    homePageAdaptor.setTimestamp(key, new Date().valueOf()) // update the timestamp so that the pinned dock items are sorted by their recency
                             }
                             onDappDisconnectRequested: function(dappUrl) {
                                 dappMetrics.logNavigationEvent(DAppsMetrics.DAppsNavigationAction.DAppDisconnectInitiated)
                                 dAppsServiceLoader.dappDisconnectRequested(dappUrl)
                             }
-                            onSendTokenRequested: (senderAddress, gorupKey, tokenType) => popupRequestsHandler.sendModalHandler.sendToken(senderAddress, gorupKey, tokenType)
-                            onBridgeTokenRequested: (tokenId, tokenType) => popupRequestsHandler.sendModalHandler.bridgeToken(tokenId, tokenType)
-                            onOpenSwapModalRequested: (swapFormData) => popupRequestsHandler.swapModalHandler.launchSwapSpecific(swapFormData)
-
-                            // Floating panel
-                            leftFloatingPanelItem: appMain.activityCenterPanel
-                        }
-                    }
-                    onLoaded: {
-                        item.resetView()
-                    }
-                }
-
-                Loader {
-                    id: browserLayoutContainer
-
-                    Binding on active {
-                        when: appView.currentIndex === Constants.appViewStackIndex.browser
-                        value: d.isBrowserEnabled && !localAppSettings.testEnvironment
-                    }
-
-                    active: false
-                    sourceComponent: appMain.rootStore.thirdpartyServicesEnabled ? browserLayout: browserPrivacyWall
-
-                    Component {
-                        id: browserPrivacyWall
-
-                        BrowserPrivacyWall {
-                            onOpenThirdpartyServicesInfoPopupRequested: popupRequestsHandler.thirdpartyServicesPopupHandler.openPopup()
-                            onOpenDiscussPageRequested: Global.openLinkWithConfirmation(
-                                                            Constants.statusDiscussPageUrl,
-                                                            SQUtils.StringUtils.extractDomainFromLink(Constants.statusDiscussPageUrl))
                         }
                     }
 
-                    Component {
-                        id: browserLayout
-
-                        BrowserLayout {
-                            isMobile: SQUtils.Utils.isMobile
-                            userUID: appMain.profileStore.pubKey
-                            thirdpartyServicesEnabled: appMain.rootStore.thirdpartyServicesEnabled
-                            bookmarksStore: BrowserStores.BookmarksStore {}
-                            downloadsStore: BrowserStores.DownloadsStore {}
-                            browserRootStore: BrowserStores.BrowserRootStore {}
-                            browserWalletStore: BrowserStores.BrowserWalletStore {}
-                            browserActivityStore: BrowserStores.BrowserActivityStore {
-                                browserWalletStore: browserLayout.browserWalletStore
-                            }
-                            currencyStore: appMain.currencyStore
-                            networksStore: appMain.networksStore
-                            connectorController: WalletStores.RootStore.dappsConnectorController
-                            isDebugEnabled: appMain.advancedStore.isDebugEnabled
-
-                            transactionStore: appMain.transactionStore
-                            onSendToRecipientRequested: (address) => popupRequestsHandler.sendModalHandler.sendToRecipient(address)
-
-                            // Floating panel
-                            leftFloatingPanelItem: appMain.activityCenterPanel
-                        }
-                    }
-                }
-
-                Loader {
-                    id: profileLoader
-
-                    property int settingsSubsection: Constants.settingsSubsection.profile
-                    onSettingsSubsectionChanged: {
-                        item.settingsSubsection = settingsSubsection
-                    }
-                    property int settingsSubSubsection: -1
-                    onSettingsSubSubsectionChanged: {
-                        item.settingsSubsection = settingsSubsection
-                        item.settingsSubSubsection = settingsSubSubsection
-                    }
-
-                    active: appView.currentIndex === Constants.appViewStackIndex.profile
-                    sourceComponent: ProfileLayout {
-                        isProduction: appMain.rootStore.isProduction
-
-                        sharedRootStore: appMain.sharedRootStore
-                        utilsStore: appMain.utilsStore
-                        aboutStore: appMain.aboutStore
-                        profileStore: appMain.profileStore
-                        contactsStore: appMain.contactsStore
-                        devicesStore: appMain.devicesStore
-                        advancedStore: appMain.advancedStore
-                        privacyStore: appMain.privacyStore
-                        notificationsStore: appMain.notificationsStore
-                        languageStore: appMain.languageStore
-                        keycardStore: appMain.keycardStore
-                        walletStore: appMain.walletProfileStore
-                        messagingSettingsStore: appMain.messagingSettingsStore
-                        ensUsernamesStore: appMain.ensUsernamesStore
-                        globalStore: appMain.rootStore
-                        communitiesStore: appMain.communitiesStore
-                        networkConnectionStore: appMain.networkConnectionStore
-                        tokensStore: appMain.tokensStore
-                        walletAssetsStore: appMain.walletAssetsStore
-                        collectiblesStore: appMain.walletCollectiblesStore
-                        currencyStore: appMain.currencyStore
-                        networksStore: appMain.networksStore
-                        messagingRootStore: appMain.messagingRootStore
-
-                        isCentralizedMetricsEnabled: appMain.isCentralizedMetricsEnabled
-                        keychain: appMain.keychain
-                        emojiPopup: statusEmojiPopup.item
-
-                        mutualContactsModel: contactsModelAdaptor.mutualContacts
-                        blockedContactsModel: contactsModelAdaptor.blockedContacts
-                        pendingContactsModel: contactsModelAdaptor.pendingContacts
-                        pendingReceivedContactsCount: contactsModelAdaptor.pendingReceivedRequestContacts.count
-                        dismissedReceivedRequestContactsModel: contactsModelAdaptor.dimissedReceivedRequestContacts
-                        isKeycardEnabled: featureFlagsStore.keycardEnabled
-                        isBrowserEnabled: featureFlagsStore.browserEnabled
-                        privacyModeFeatureEnabled: featureFlagsStore.privacyModeFeatureEnabled
-                        minimizeOnCloseOptionVisible: appMain.systemTrayIconAvailable
-
-                        theme: appMainLocalSettings.theme
-                        fontSize: appMainLocalSettings.fontSize
-                        paddingFactor: appMainLocalSettings.paddingFactor
-
-                        whitelistedDomainsModel: appMainLocalSettings.whitelistedUnfurledDomains
-
-                        onAddressWasShownRequested: (address) => WalletStores.RootStore.addressWasShown(address)
-                        onSettingsSubsectionChanged: profileLoader.settingsSubsection = settingsSubsection
-                        onConnectUsernameRequested: (ensName, ownerAddress) => popupRequestsHandler.sendModalHandler.connectUsername(ensName, ownerAddress)
-                        onRegisterUsernameRequested: (ensName, chainId) => popupRequestsHandler.sendModalHandler.registerUsername(ensName, chainId)
-                        onReleaseUsernameRequested: (ensName, senderAddress, chainId) => popupRequestsHandler.sendModalHandler.releaseUsername(ensName, senderAddress, chainId)
-
-                        onThemeChangeRequested: function(theme) {
-                            appMainLocalSettings.theme = theme
-                            ThemeUtils.setTheme(appMain.Window.window, theme)
-                        }
-                        onFontSizeChangeRequested: function(fontSize) {
-                            appMainLocalSettings.fontSize = fontSize
-                            ThemeUtils.setFontSize(appMain.Window.window, fontSize)
-                        }
-                        onPaddingFactorChangeRequested: function(paddingFactor) {
-                            appMainLocalSettings.paddingFactor = paddingFactor
-                            ThemeUtils.setPaddingFactor(appMain.Window.window, paddingFactor)
-                        }
-                        // Communities related settings view:
-                        onLeaveCommunityRequest: appMain.communitiesStore.leaveCommunity(communityId)
-                        onSetCommunityMutedRequest: appMain.communitiesStore.setCommunityMuted(communityId, mutedType)
-                        onInviteFriends: Global.openInviteFriendsToCommunityPopup(communityData,
-                                                                                  appMain.communitiesStore.communitiesProfileModule,
-                                                                                  null)
-                        onOpenThirdpartyServicesInfoPopupRequested: popupRequestsHandler.thirdpartyServicesPopupHandler.openPopup()
-                        onOpenDiscussPageRequested: Global.requestOpenLink(Constants.statusDiscussPageUrl)
-
-                        onRemoveWhitelistedDomain: function(index) {
-                            // in order to notify changes in this model, we need to re assign to this model
-                            const domainRemoved = appMainLocalSettings.whitelistedUnfurledDomains[index]
-                            const whitelistedUnfurledDomainsCpy = appMainLocalSettings.whitelistedUnfurledDomains.slice()
-                            whitelistedUnfurledDomainsCpy.splice(index, 1)
-                            appMainLocalSettings.whitelistedUnfurledDomains = whitelistedUnfurledDomainsCpy
-                            Global.displaySuccessToastMessage(qsTr("%1 was removed from your trusted sites.").arg(domainRemoved))
-                        }
-
-                        // Floating panel
-                        leftFloatingPanelItem: appMain.activityCenterPanel
-                    }
-                    onLoaded: {
-                        item.settingsSubsection = profileLoader.settingsSubsection
-                        item.settingsSubSubsection = profileLoader.settingsSubSubsection
-                    }
-                }
-
-                Loader {
-                    active: appView.currentIndex === Constants.appViewStackIndex.node
-                    sourceComponent: NodeLayout {}
-                }
-
-                Loader {
-                    active: appView.currentIndex === Constants.appViewStackIndex.market
-                    sourceComponent: appMain.rootStore.thirdpartyServicesEnabled ? marketLayout : marketPrivacyWall
-
-                    Component {
-                        id: marketPrivacyWall
-
-                        MarketPrivacyWall {
-                            onOpenThirdpartyServicesInfoPopupRequested: popupRequestsHandler.thirdpartyServicesPopupHandler.openPopup()
-                            onOpenDiscussPageRequested: Global.requestOpenLink(Constants.statusDiscussPageUrl)
-                        }
-                    }
-
-                    Component {
-                        id: marketLayout
-
-                        MarketLayout {
-                            objectName: "marketLayout"
-
-                            tokensModel: appMain.marketStore.marketLeaderboardModel
-                            totalTokensCount: appMain.marketStore.totalLeaderboardCount
-                            loading: appMain.marketStore.marketLeaderboardLoading
-                            swapEnabled: featureFlagsStore.swapEnabled
-                            currencySymbol: {
-                                const symbol = SQUtils.ModelUtils.getByKey(
-                                                 appMain.currencyStore.currenciesModel,
-                                                 "shortName",
-                                                 appMain.currencyStore.currentCurrency,
-                                                 "symbol")
-                                return !!symbol ? symbol: ""
-                            }
-                            fnFormatCurrencyAmount: function(amount, options) {
-                                return appMain.currencyStore.formatCurrencyAmount(amount, appMain.currencyStore.currentCurrency, options)
-                            }
-                            currentPage: appMain.marketStore.currentPage
-                            onRequestLaunchSwap: popupRequestsHandler.swapModalHandler.launchSwap()
-                            onFetchMarketTokens: (pageNumber, pageSize) => {
-                                                     appMain.marketStore.requestMarketTokenPage(pageNumber, pageSize)
-                                                 }
-
-                            // Floating panel
-                            leftFloatingPanelItem: appMain.activityCenterPanel
-                        }
-                    }
-
-                    onActiveChanged: {
-                        if(!active && appMain.rootStore.thirdpartyServicesEnabled) {
-                            appMain.marketStore.unsubscribeFromUpdates()
-                        }
-                    }
-                    onLoaded: item.resetView()
-                }
-
-                Loader {
-                    active: appView.currentIndex === Constants.appViewStackIndex.activityCenter
-                    sourceComponent: ActivityCenterLayout {
-                        id: activityCenterPopup
-
-                        objectName: "activityCenterLayout"
-
-                        contactsStore: appMain.contactsStore
-                        store: ChatStores.RootStore {
-                            contactsStore: appMain.contactsStore
-                            currencyStore: appMain.currencyStore
-                            communityTokensStore: appMain.communityTokensStore
-                            openCreateChat: createChatView.opened
-                            walletStore: WalletStores.RootStore
-                            isChatSectionModule: true
-                        }
-                        activityCenterStore: appMain.activityCenterStore
-                        privacyStore: appMain.privacyStore
-                        notificationsStore: appMain.notificationsStore
-                        messagingRootStore: appMain.messagingRootStore
-
-                        onNavToMsgDetailsRequested: navigate => appMain.rootStore.setNavToMsgDetailsFlag(navigate)
-
-                        // Floating panel
-                        leftFloatingPanelItem: appMain.activityCenterPanel
-                    }
-                }
-
-                Repeater {
-                    model: SortFilterProxyModel {
-                        sourceModel: appMain.rootStore.sectionsModel
-                        filters: ValueFilter {
-                            roleName: "sectionType"
-                            value: Constants.appSection.community
-                        }
-                    }
-
-                    delegate: Loader {
-                        readonly property string sectionId: model.id
-
-                        Layout.fillWidth: true
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillHeight: true
-
+                    Loader {
                         active: false
+                        sourceComponent: {
+                            if (appMain.rootChatStore.chatsLoadingFailed) {
+                                return errorStateComponent
+                            }
+                            if (appMain.rootStore.sectionsLoaded) {
+                                return personalChatLayoutComponent
+                            }
+                            return loadingStateComponent
+                        }
 
                         // Do not unload section data from the memory in order not
                         // to reset scroll, not send text input and etc during the
                         // sections switching
                         Binding on active {
-                            when: sectionId === appMain.rootStore.activeSectionId
+                            when: appView.currentIndex === Constants.appViewStackIndex.chat
                             value: true
                             restoreMode: Binding.RestoreNone
                         }
 
-                        sourceComponent: ChatLayout {
-                            id: chatLayoutComponent
+                        Component {
+                            id: loadingStateComponent
+                            Item {
+                                anchors.fill: parent
 
-                            readonly property bool isManageCommunityEnabledInAdvanced: appMain.advancedStore.isManageCommunityOnTestModeEnabled
-
-                            Connections {
-                                target: Global
-                                function onSwitchToCommunitySettings(communityId: string) {
-                                    if (communityId !== model.id)
-                                        return
-                                    chatLayoutComponent.currentIndex = 1 // Settings
-                                }
-                                function onSwitchToCommunityChannelsView(communityId: string) {
-                                    if (communityId !== model.id)
-                                        return
-                                    chatLayoutComponent.currentIndex = 0
+                                Row {
+                                    anchors.centerIn: parent
+                                    spacing: 6
+                                    StatusBaseText {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: qsTr("Loading sections...")
+                                    }
+                                    LoadingAnimation { anchors.verticalCenter: parent.verticalCenter }
                                 }
                             }
+                        }
 
-                            showUsersList: appMain.accountSettingsStore.showUsersList
-                            onShowUsersListRequested:
-                                show => appMain.accountSettingsStore.setShowUsersList(show)
+                        Component {
+                            id: errorStateComponent
+                            Item {
+                                anchors.fill: parent
+                                StatusBaseText {
+                                    text: qsTr("Error loading chats, try closing the app and restarting")
+                                    anchors.centerIn: parent
+                                }
+                            }
+                        }
 
-                            isChatView: false // This will be a community view
-                            emojiPopup: statusEmojiPopup.item
-                            stickersPopup: statusStickersPopupLoader.item
-                            sectionItemModel: model
-                            createChatPropertiesStore: appMain.createChatPropertiesStore
+                        Component {
+                            id: personalChatLayoutComponent
+
+                            ChatLayout {
+                                id: chatLayoutContainer
+
+                                showUsersList: appMain.accountSettingsStore.showUsersList
+                                onShowUsersListRequested:
+                                    show => appMain.accountSettingsStore.setShowUsersList(show)
+
+                                isChatView: true
+                                rootStore: ChatStores.RootStore {
+                                    contactsStore: appMain.contactsStore
+                                    currencyStore: appMain.currencyStore
+                                    communityTokensStore: appMain.communityTokensStore
+                                    openCreateChat: createChatView.opened
+                                    networkConnectionStore: appMain.networkConnectionStore
+                                    isChatSectionModule: true
+                                }
+                                createChatPropertiesStore: appMain.createChatPropertiesStore
+                                tokensStore: appMain.tokensStore
+                                transactionStore: appMain.transactionStore
+                                walletAssetsStore: appMain.walletAssetsStore
+                                currencyStore: appMain.currencyStore
+                                networksStore: appMain.networksStore
+                                advancedStore: appMain.advancedStore
+                                emojiPopup: statusEmojiPopup.item
+                                stickersPopup: statusStickersPopupLoader.item
+                                sendViaPersonalChatEnabled: featureFlagsStore.sendViaPersonalChatEnabled
+                                disabledTooltipText: !appMain.networkConnectionStore.sendBuyBridgeEnabled ?
+                                                         appMain.networkConnectionStore.sendBuyBridgeToolTipText : ""
+                                paymentRequestFeatureEnabled: featureFlagsStore.paymentRequestEnabled
+
+                                mutualContactsModel: contactsModelAdaptor.mutualContacts
+
+                                // Unfurling related data:
+                                gifUnfurlingEnabled: appMain.sharedRootStore.gifUnfurlingEnabled
+                                neverAskAboutUnfurlingAgain: appMain.sharedRootStore.neverAskAboutUnfurlingAgain
+
+                                // Users related data
+                                usersModel: rootStore.usersStore.usersModel
+
+                                // Contacts related data:
+                                myPublicKey: appMain.contactsStore.myPublicKey
+
+                                // Navigation: Temporary solution that keeps ui navigation state when in-app links
+                                // are triggered and allow messaging details navigation in portrait
+                                navToMsgDetails: appMain.rootStore.navToMsgDetails
+
+                                onProfileButtonClicked: {
+                                    Global.changeAppSectionBySectionType(Constants.appSection.profile);
+                                }
+
+                                onOpenAppSearch: {
+                                    appSearch.openSearchPopup()
+                                }
+
+                                onBuyStickerPackRequested: popupRequestsHandler.sendModalHandler.buyStickerPack(packId, price)
+                                onTokenPaymentRequested: popupRequestsHandler.sendModalHandler.openTokenPaymentRequest(recipientAddress, tokenKey, rawAmount)
+
+                                // Unfurling related requests:
+                                onSetNeverAskAboutUnfurlingAgain: appMain.sharedRootStore.setNeverAskAboutUnfurlingAgain(neverAskAgain)
+
+                                onOpenGifPopupRequest: popupRequestsHandler.statusGifPopupHandler.openGifs(params, cbOnGifSelected, cbOnClose)
+
+                                // Edit group chat members signals:
+                                onGroupMembersUpdateRequested: rootStore.usersStore.groupMembersUpdateRequested(membersPubKeysList)
+
+                                // Contacts related requests:
+                                onChangeContactNicknameRequest: appMain.contactsStore.changeContactNickname(pubKey, nickname, displayName, isEdit)
+                                onRemoveTrustStatusRequest: appMain.contactsStore.removeTrustStatus(pubKey)
+                                onDismissContactRequest: appMain.contactsStore.dismissContactRequest(chatId, contactRequestId)
+                                onAcceptContactRequest: appMain.contactsStore.acceptContactRequest(chatId, contactRequestId)
+
+                                // Navigation: Temporary solution that keeps ui navigation state when in-app links
+                                // are triggered and allow messaging details navigation in portrait
+                                onNavToMsgDetailsRequested: navigate => appMain.rootStore.setNavToMsgDetailsFlag(navigate)
+
+                                // Floating panel
+                                leftPanelWidthOverride: mainLayoutItem.leftPanelWidthOverride
+                            }
+                        }
+                    }
+
+                    Loader {
+                        active: appView.currentIndex === Constants.appViewStackIndex.communitiesPortal
+                        sourceComponent: CommunitiesPortalLayout {
+                            anchors.fill: parent
+                            createCommunityEnabled: !SQUtils.Utils.isMobile
                             communitiesStore: appMain.communitiesStore
-                            communitySettingsDisabled: !chatLayoutComponent.isManageCommunityEnabledInAdvanced &&
-                                                       (appMain.rootStore.isProduction && appMain.networksStore.areTestNetworksEnabled)
+                            assetsModel: appMain.rootStore.globalAssetsModel
+                            collectiblesModel: appMain.rootStore.globalCollectiblesModel
+                            createCommunityBadgeVisible: !appMain.communitiesStore.createCommunityPopupSeen
 
-                            newCommnityStore: appMain.messagingRootStore.createCommunityRootStore(this, model.id)
-                            rootStore: ChatStores.RootStore {
+                            // Floating panel
+                            leftPanelWidthOverride: mainLayoutItem.leftPanelWidthOverride
+                        }
+                    }
+
+                    Loader {
+                        active: appView.currentIndex === Constants.appViewStackIndex.wallet
+                        sourceComponent: appMain.rootStore.thirdpartyServicesEnabled ? walletLayout: walletPrivacyWall
+
+                        Component {
+                            id: walletPrivacyWall
+
+                            WalletPrivacyWall {
+                                onOpenThirdpartyServicesInfoPopupRequested: popupRequestsHandler.thirdpartyServicesPopupHandler.openPopup()
+                                onOpenDiscussPageRequested: Global.requestOpenLink(Constants.statusDiscussPageUrl)
+                            }
+                        }
+
+                        Component {
+                            id: walletLayout
+
+                            WalletLayout {
+                                objectName: "walletLayoutReal"
+                                walletRootStore: WalletStores.RootStore
+                                sharedRootStore: appMain.sharedRootStore
+                                store: appMain.rootStore
+                                contactsStore: appMain.contactsStore
+                                communitiesStore: appMain.communitiesStore
+                                transactionStore: appMain.transactionStore
+                                emojiPopup: statusEmojiPopup.item
+                                networkConnectionStore: appMain.networkConnectionStore
+                                networksStore: appMain.networksStore
+                                appMainVisible: appMain.visible
+                                swapEnabled: featureFlagsStore.swapEnabled
+                                buyEnabled: featureFlagsStore.buyEnabled
+                                bridgeEnabled: featureFlagsStore.bridgeEnabled
+                                dAppsVisible: dAppsServiceLoader.item ? dAppsServiceLoader.item.serviceAvailableToCurrentAddress : false
+                                dAppsEnabled: dAppsServiceLoader.item ? dAppsServiceLoader.item.isServiceOnline : false
+                                dAppsModel: dAppsServiceLoader.item ? dAppsServiceLoader.item.dappsModel : null
+                                isKeycardEnabled: featureFlagsStore.keycardEnabled
+                                onDappListRequested: dappMetrics.logNavigationEvent(DAppsMetrics.DAppsNavigationAction.DAppListOpened)
+                                onDappConnectRequested: {
+                                    dappMetrics.logNavigationEvent(DAppsMetrics.DAppsNavigationAction.DAppConnectInitiated)
+                                    dAppsServiceLoader.dappConnectRequested()
+                                }
+                                onDappDisconnectRequested: function(dappUrl) {
+                                    dappMetrics.logNavigationEvent(DAppsMetrics.DAppsNavigationAction.DAppDisconnectInitiated)
+                                    dAppsServiceLoader.dappDisconnectRequested(dappUrl)
+                                }
+                                onSendTokenRequested: (senderAddress, gorupKey, tokenType) => popupRequestsHandler.sendModalHandler.sendToken(senderAddress, gorupKey, tokenType)
+                                onBridgeTokenRequested: (tokenId, tokenType) => popupRequestsHandler.sendModalHandler.bridgeToken(tokenId, tokenType)
+                                onOpenSwapModalRequested: (swapFormData) => popupRequestsHandler.swapModalHandler.launchSwapSpecific(swapFormData)
+
+                                // Floating panel
+                                leftPanelWidthOverride: mainLayoutItem.leftPanelWidthOverride
+                            }
+                        }
+                        onLoaded: {
+                            item.resetView()
+                        }
+                    }
+
+                    Loader {
+                        id: browserLayoutContainer
+
+                        Binding on active {
+                            when: appView.currentIndex === Constants.appViewStackIndex.browser
+                            value: d.isBrowserEnabled && !localAppSettings.testEnvironment
+                            restoreMode: Binding.RestoreNone
+                        }
+
+                        sourceComponent: appMain.rootStore.thirdpartyServicesEnabled ? browserLayout: browserPrivacyWall
+
+                        Component {
+                            id: browserPrivacyWall
+
+                            BrowserPrivacyWall {
+                                onOpenThirdpartyServicesInfoPopupRequested: popupRequestsHandler.thirdpartyServicesPopupHandler.openPopup()
+                                onOpenDiscussPageRequested: Global.openLinkWithConfirmation(
+                                                                Constants.statusDiscussPageUrl,
+                                                                SQUtils.StringUtils.extractDomainFromLink(Constants.statusDiscussPageUrl))
+                            }
+                        }
+
+                        Component {
+                            id: browserLayout
+
+                            BrowserLayout {
+                                isMobile: SQUtils.Utils.isMobile
+                                userUID: appMain.profileStore.pubKey
+                                thirdpartyServicesEnabled: appMain.rootStore.thirdpartyServicesEnabled
+                                bookmarksStore: BrowserStores.BookmarksStore {}
+                                downloadsStore: BrowserStores.DownloadsStore {}
+                                browserRootStore: BrowserStores.BrowserRootStore {}
+                                browserWalletStore: BrowserStores.BrowserWalletStore {}
+                                browserActivityStore: BrowserStores.BrowserActivityStore {
+                                    browserWalletStore: browserLayout.browserWalletStore
+                                }
+                                currencyStore: appMain.currencyStore
+                                networksStore: appMain.networksStore
+                                connectorController: WalletStores.RootStore.dappsConnectorController
+                                isDebugEnabled: appMain.advancedStore.isDebugEnabled
+
+                                transactionStore: appMain.transactionStore
+                                onSendToRecipientRequested: (address) => popupRequestsHandler.sendModalHandler.sendToRecipient(address)
+
+                                // Floating panel
+                                leftPanelWidthOverride: mainLayoutItem.leftPanelWidthOverride
+                            }
+                        }
+                    }
+
+                    Loader {
+                        id: profileLoader
+
+                        property int settingsSubsection: Constants.settingsSubsection.profile
+                        onSettingsSubsectionChanged: {
+                            item.settingsSubsection = settingsSubsection
+                        }
+                        property int settingsSubSubsection: -1
+                        onSettingsSubSubsectionChanged: {
+                            item.settingsSubsection = settingsSubsection
+                            item.settingsSubSubsection = settingsSubSubsection
+                        }
+
+                        active: appView.currentIndex === Constants.appViewStackIndex.profile
+                        sourceComponent: ProfileLayout {
+                            isProduction: appMain.rootStore.isProduction
+
+                            sharedRootStore: appMain.sharedRootStore
+                            utilsStore: appMain.utilsStore
+                            aboutStore: appMain.aboutStore
+                            profileStore: appMain.profileStore
+                            contactsStore: appMain.contactsStore
+                            devicesStore: appMain.devicesStore
+                            advancedStore: appMain.advancedStore
+                            privacyStore: appMain.privacyStore
+                            notificationsStore: appMain.notificationsStore
+                            languageStore: appMain.languageStore
+                            keycardStore: appMain.keycardStore
+                            walletStore: appMain.walletProfileStore
+                            messagingSettingsStore: appMain.messagingSettingsStore
+                            ensUsernamesStore: appMain.ensUsernamesStore
+                            globalStore: appMain.rootStore
+                            communitiesStore: appMain.communitiesStore
+                            networkConnectionStore: appMain.networkConnectionStore
+                            tokensStore: appMain.tokensStore
+                            walletAssetsStore: appMain.walletAssetsStore
+                            collectiblesStore: appMain.walletCollectiblesStore
+                            currencyStore: appMain.currencyStore
+                            networksStore: appMain.networksStore
+                            messagingRootStore: appMain.messagingRootStore
+
+                            isCentralizedMetricsEnabled: appMain.isCentralizedMetricsEnabled
+                            keychain: appMain.keychain
+                            emojiPopup: statusEmojiPopup.item
+
+                            mutualContactsModel: contactsModelAdaptor.mutualContacts
+                            blockedContactsModel: contactsModelAdaptor.blockedContacts
+                            pendingContactsModel: contactsModelAdaptor.pendingContacts
+                            pendingReceivedContactsCount: contactsModelAdaptor.pendingReceivedRequestContacts.count
+                            dismissedReceivedRequestContactsModel: contactsModelAdaptor.dimissedReceivedRequestContacts
+                            isKeycardEnabled: featureFlagsStore.keycardEnabled
+                            isBrowserEnabled: featureFlagsStore.browserEnabled
+                            privacyModeFeatureEnabled: featureFlagsStore.privacyModeFeatureEnabled
+                            minimizeOnCloseOptionVisible: appMain.systemTrayIconAvailable
+
+                            theme: appMainLocalSettings.theme
+                            fontSize: appMainLocalSettings.fontSize
+                            paddingFactor: appMainLocalSettings.paddingFactor
+
+                            whitelistedDomainsModel: appMainLocalSettings.whitelistedUnfurledDomains
+
+                            onAddressWasShownRequested: (address) => WalletStores.RootStore.addressWasShown(address)
+                            onSettingsSubsectionChanged: profileLoader.settingsSubsection = settingsSubsection
+                            onConnectUsernameRequested: (ensName, ownerAddress) => popupRequestsHandler.sendModalHandler.connectUsername(ensName, ownerAddress)
+                            onRegisterUsernameRequested: (ensName, chainId) => popupRequestsHandler.sendModalHandler.registerUsername(ensName, chainId)
+                            onReleaseUsernameRequested: (ensName, senderAddress, chainId) => popupRequestsHandler.sendModalHandler.releaseUsername(ensName, senderAddress, chainId)
+
+                            onThemeChangeRequested: function(theme) {
+                                appMainLocalSettings.theme = theme
+                                ThemeUtils.setTheme(appMain.Window.window, theme)
+                            }
+                            onFontSizeChangeRequested: function(fontSize) {
+                                appMainLocalSettings.fontSize = fontSize
+                                ThemeUtils.setFontSize(appMain.Window.window, fontSize)
+                            }
+                            onPaddingFactorChangeRequested: function(paddingFactor) {
+                                appMainLocalSettings.paddingFactor = paddingFactor
+                                ThemeUtils.setPaddingFactor(appMain.Window.window, paddingFactor)
+                            }
+                            // Communities related settings view:
+                            onLeaveCommunityRequest: appMain.communitiesStore.leaveCommunity(communityId)
+                            onSetCommunityMutedRequest: appMain.communitiesStore.setCommunityMuted(communityId, mutedType)
+                            onInviteFriends: Global.openInviteFriendsToCommunityPopup(communityData,
+                                                                                      appMain.communitiesStore.communitiesProfileModule,
+                                                                                      null)
+                            onOpenThirdpartyServicesInfoPopupRequested: popupRequestsHandler.thirdpartyServicesPopupHandler.openPopup()
+                            onOpenDiscussPageRequested: Global.requestOpenLink(Constants.statusDiscussPageUrl)
+
+                            onRemoveWhitelistedDomain: function(index) {
+                                // in order to notify changes in this model, we need to re assign to this model
+                                const domainRemoved = appMainLocalSettings.whitelistedUnfurledDomains[index]
+                                const whitelistedUnfurledDomainsCpy = appMainLocalSettings.whitelistedUnfurledDomains.slice()
+                                whitelistedUnfurledDomainsCpy.splice(index, 1)
+                                appMainLocalSettings.whitelistedUnfurledDomains = whitelistedUnfurledDomainsCpy
+                                Global.displaySuccessToastMessage(qsTr("%1 was removed from your trusted sites.").arg(domainRemoved))
+                            }
+
+                            // Floating panel
+                            leftPanelWidthOverride: mainLayoutItem.leftPanelWidthOverride
+                        }
+                        onLoaded: {
+                            item.settingsSubsection = profileLoader.settingsSubsection
+                            item.settingsSubSubsection = profileLoader.settingsSubSubsection
+                        }
+                    }
+
+                    Loader {
+                        active: appView.currentIndex === Constants.appViewStackIndex.node
+                        sourceComponent: NodeLayout {}
+                    }
+
+                    Loader {
+                        active: appView.currentIndex === Constants.appViewStackIndex.market
+                        sourceComponent: appMain.rootStore.thirdpartyServicesEnabled ? marketLayout : marketPrivacyWall
+
+                        Component {
+                            id: marketPrivacyWall
+
+                            MarketPrivacyWall {
+                                onOpenThirdpartyServicesInfoPopupRequested: popupRequestsHandler.thirdpartyServicesPopupHandler.openPopup()
+                                onOpenDiscussPageRequested: Global.requestOpenLink(Constants.statusDiscussPageUrl)
+                            }
+                        }
+
+                        Component {
+                            id: marketLayout
+
+                            MarketLayout {
+                                objectName: "marketLayout"
+
+                                tokensModel: appMain.marketStore.marketLeaderboardModel
+                                totalTokensCount: appMain.marketStore.totalLeaderboardCount
+                                loading: appMain.marketStore.marketLeaderboardLoading
+                                swapEnabled: featureFlagsStore.swapEnabled
+                                currencySymbol: {
+                                    const symbol = SQUtils.ModelUtils.getByKey(
+                                                     appMain.currencyStore.currenciesModel,
+                                                     "shortName",
+                                                     appMain.currencyStore.currentCurrency,
+                                                     "symbol")
+                                    return !!symbol ? symbol: ""
+                                }
+                                fnFormatCurrencyAmount: function(amount, options) {
+                                    return appMain.currencyStore.formatCurrencyAmount(amount, appMain.currencyStore.currentCurrency, options)
+                                }
+                                currentPage: appMain.marketStore.currentPage
+                                onRequestLaunchSwap: popupRequestsHandler.swapModalHandler.launchSwap()
+                                onFetchMarketTokens: (pageNumber, pageSize) => {
+                                                         appMain.marketStore.requestMarketTokenPage(pageNumber, pageSize)
+                                                     }
+
+                                // Floating panel
+                                leftPanelWidthOverride: mainLayoutItem.leftPanelWidthOverride
+                            }
+                        }
+
+                        onActiveChanged: {
+                            if(!active && appMain.rootStore.thirdpartyServicesEnabled) {
+                                appMain.marketStore.unsubscribeFromUpdates()
+                            }
+                        }
+                        onLoaded: item.resetView()
+                    }
+
+                    Loader {
+                        active: appView.currentIndex === Constants.appViewStackIndex.activityCenter
+                        sourceComponent: ActivityCenterLayout {
+                            id: activityCenterPopup
+
+                            objectName: "activityCenterLayout"
+
+                            contactsStore: appMain.contactsStore
+                            store: ChatStores.RootStore {
                                 contactsStore: appMain.contactsStore
                                 currencyStore: appMain.currencyStore
                                 communityTokensStore: appMain.communityTokensStore
                                 openCreateChat: createChatView.opened
-                                isChatSectionModule: false
-                                communityId: model.id
+                                walletStore: WalletStores.RootStore
+                                isChatSectionModule: true
                             }
-                            tokensStore: appMain.tokensStore
-                            transactionStore: appMain.transactionStore
-                            walletAssetsStore: appMain.walletAssetsStore
-                            currencyStore: appMain.currencyStore
-                            networksStore: appMain.networksStore
-                            advancedStore: appMain.advancedStore
-                            paymentRequestFeatureEnabled: featureFlagsStore.paymentRequestEnabled
+                            activityCenterStore: appMain.activityCenterStore
+                            privacyStore: appMain.privacyStore
+                            notificationsStore: appMain.notificationsStore
+                            messagingRootStore: appMain.messagingRootStore
 
-                            mutualContactsModel: contactsModelAdaptor.mutualContacts
-
-                            // Unfurling related data:
-                            gifUnfurlingEnabled: appMain.sharedRootStore.gifUnfurlingEnabled
-                            neverAskAboutUnfurlingAgain: appMain.sharedRootStore.neverAskAboutUnfurlingAgain
-
-                            usersModel: rootStore.usersStore.usersModel
-
-                            // Contacts related data:
-                            myPublicKey: appMain.contactsStore.myPublicKey
-
-                            // Navigation:
-                            navToMsgDetails: appMain.rootStore.navToMsgDetails
-
-                            onProfileButtonClicked: {
-                                Global.changeAppSectionBySectionType(Constants.appSection.profile);
-                            }
-
-                            onOpenAppSearch: {
-                                appSearch.openSearchPopup()
-                            }
-
-                            onBuyStickerPackRequested: popupRequestsHandler.sendModalHandler.buyStickerPack(packId, price)
-                            onTokenPaymentRequested: popupRequestsHandler.sendModalHandler.openTokenPaymentRequest(recipientAddress, tokenKey, rawAmount)
-
-                            // Unfurling related requests:
-                            onSetNeverAskAboutUnfurlingAgain: appMain.sharedRootStore.setNeverAskAboutUnfurlingAgain(neverAskAgain)
-
-                            onOpenGifPopupRequest: popupRequestsHandler.statusGifPopupHandler.openGifs(params, cbOnGifSelected, cbOnClose)
-
-                            // Contacts related requests:
-                            onChangeContactNicknameRequest: appMain.contactsStore.changeContactNickname(pubKey, nickname, displayName, isEdit)
-                            onRemoveTrustStatusRequest: appMain.contactsStore.removeTrustStatus(pubKey)
-                            onDismissContactRequest: appMain.contactsStore.dismissContactRequest(chatId, contactRequestId)
-                            onAcceptContactRequest: appMain.contactsStore.acceptContactRequest(chatId, contactRequestId)
-
-                            // Navigation:
                             onNavToMsgDetailsRequested: navigate => appMain.rootStore.setNavToMsgDetailsFlag(navigate)
 
-                            // Floating panel
-                            leftFloatingPanelItem: appMain.activityCenterPanel
+                            // Layout
+                            leftPanelWidthOverride: mainLayoutItem.leftPanelWidthOverride
+                        }
+                    }
+
+                    Repeater {
+                        model: SortFilterProxyModel {
+                            sourceModel: appMain.rootStore.sectionsModel
+                            filters: ValueFilter {
+                                roleName: "sectionType"
+                                value: Constants.appSection.community
+                            }
+                        }
+
+                        delegate: Loader {
+                            readonly property string sectionId: model.id
+
+                            Layout.fillWidth: true
+                            Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                            Layout.fillHeight: true
+
+                            active: false
+
+                            // Do not unload section data from the memory in order not
+                            // to reset scroll, not send text input and etc during the
+                            // sections switching
+                            Binding on active {
+                                when: sectionId === appMain.rootStore.activeSectionId
+                                value: true
+                                restoreMode: Binding.RestoreNone
+                            }
+
+                            sourceComponent: ChatLayout {
+                                id: chatLayoutComponent
+
+                                readonly property bool isManageCommunityEnabledInAdvanced: appMain.advancedStore.isManageCommunityOnTestModeEnabled
+
+                                Connections {
+                                    target: Global
+                                    function onSwitchToCommunitySettings(communityId: string) {
+                                        if (communityId !== model.id)
+                                            return
+                                        chatLayoutComponent.currentIndex = 1 // Settings
+                                    }
+                                    function onSwitchToCommunityChannelsView(communityId: string) {
+                                        if (communityId !== model.id)
+                                            return
+                                        chatLayoutComponent.currentIndex = 0
+                                    }
+                                }
+
+                                showUsersList: appMain.accountSettingsStore.showUsersList
+                                onShowUsersListRequested:
+                                    show => appMain.accountSettingsStore.setShowUsersList(show)
+
+                                isChatView: false // This will be a community view
+                                emojiPopup: statusEmojiPopup.item
+                                stickersPopup: statusStickersPopupLoader.item
+                                sectionItemModel: model
+                                createChatPropertiesStore: appMain.createChatPropertiesStore
+                                communitiesStore: appMain.communitiesStore
+                                communitySettingsDisabled: !chatLayoutComponent.isManageCommunityEnabledInAdvanced &&
+                                                           (appMain.rootStore.isProduction && appMain.networksStore.areTestNetworksEnabled)
+
+                                newCommnityStore: appMain.messagingRootStore.createCommunityRootStore(this, model.id)
+                                rootStore: ChatStores.RootStore {
+                                    contactsStore: appMain.contactsStore
+                                    currencyStore: appMain.currencyStore
+                                    communityTokensStore: appMain.communityTokensStore
+                                    openCreateChat: createChatView.opened
+                                    isChatSectionModule: false
+                                    communityId: model.id
+                                }
+                                tokensStore: appMain.tokensStore
+                                transactionStore: appMain.transactionStore
+                                walletAssetsStore: appMain.walletAssetsStore
+                                currencyStore: appMain.currencyStore
+                                networksStore: appMain.networksStore
+                                advancedStore: appMain.advancedStore
+                                paymentRequestFeatureEnabled: featureFlagsStore.paymentRequestEnabled
+
+                                mutualContactsModel: contactsModelAdaptor.mutualContacts
+
+                                // Unfurling related data:
+                                gifUnfurlingEnabled: appMain.sharedRootStore.gifUnfurlingEnabled
+                                neverAskAboutUnfurlingAgain: appMain.sharedRootStore.neverAskAboutUnfurlingAgain
+
+                                usersModel: rootStore.usersStore.usersModel
+
+                                // Contacts related data:
+                                myPublicKey: appMain.contactsStore.myPublicKey
+
+                                // Navigation:
+                                navToMsgDetails: appMain.rootStore.navToMsgDetails
+
+                                onProfileButtonClicked: {
+                                    Global.changeAppSectionBySectionType(Constants.appSection.profile);
+                                }
+
+                                onOpenAppSearch: {
+                                    appSearch.openSearchPopup()
+                                }
+
+                                onBuyStickerPackRequested: popupRequestsHandler.sendModalHandler.buyStickerPack(packId, price)
+                                onTokenPaymentRequested: popupRequestsHandler.sendModalHandler.openTokenPaymentRequest(recipientAddress, tokenKey, rawAmount)
+
+                                // Unfurling related requests:
+                                onSetNeverAskAboutUnfurlingAgain: appMain.sharedRootStore.setNeverAskAboutUnfurlingAgain(neverAskAgain)
+
+                                onOpenGifPopupRequest: popupRequestsHandler.statusGifPopupHandler.openGifs(params, cbOnGifSelected, cbOnClose)
+
+                                // Contacts related requests:
+                                onChangeContactNicknameRequest: appMain.contactsStore.changeContactNickname(pubKey, nickname, displayName, isEdit)
+                                onRemoveTrustStatusRequest: appMain.contactsStore.removeTrustStatus(pubKey)
+                                onDismissContactRequest: appMain.contactsStore.dismissContactRequest(chatId, contactRequestId)
+                                onAcceptContactRequest: appMain.contactsStore.acceptContactRequest(chatId, contactRequestId)
+
+                                // Navigation:
+                                onNavToMsgDetailsRequested: navigate => appMain.rootStore.setNavToMsgDetailsFlag(navigate)
+
+                                // Floating panel
+                                leftPanelWidthOverride: mainLayoutItem.leftPanelWidthOverride
+                            }
                         }
                     }
                 }
-            }
 
-            Loader {
-                id: createChatView
+                Loader {
+                    id: createChatView
 
-                readonly property bool isPortraitMode: appMain.width < ThemeUtils.portraitBreakpoint.width
-                property bool opened: false
-                readonly property real defaultWidth: parent.width - Constants.chatSectionLeftColumnWidth -
-                         anchors.rightMargin - anchors.leftMargin
-                active: appMain.rootStore.sectionsLoaded && opened
+                    readonly property bool isPortraitMode: appMain.width < ThemeUtils.portraitBreakpoint.width
+                    property bool opened: false
+                    readonly property real defaultWidth: parent.width - Constants.chatSectionLeftColumnWidth -
+                             anchors.rightMargin - anchors.leftMargin
+                    active: appMain.rootStore.sectionsLoaded && opened
 
-                anchors.top: parent.top
-                anchors.topMargin: Theme.halfPadding
-                anchors.rightMargin: Theme.halfPadding
-                anchors.leftMargin: Theme.halfPadding
-                anchors.bottom: parent.bottom
-                anchors.right: parent.right
-                anchors.left: isPortraitMode ? parent.left : undefined
+                    anchors.top: parent.top
+                    anchors.topMargin: Theme.halfPadding
+                    anchors.rightMargin: Theme.halfPadding
+                    anchors.leftMargin: Theme.halfPadding
+                    anchors.bottom: parent.bottom
+                    anchors.right: parent.right
+                    anchors.left: isPortraitMode ? parent.left : undefined
 
-                sourceComponent: CreateChatView {
-                    width: Math.min(Math.max(implicitWidth, createChatView.defaultWidth), createChatView.parent.width)
-                    utilsStore: appMain.utilsStore
-                    rootStore: ChatStores.RootStore {
-                        contactsStore: appMain.contactsStore
-                        currencyStore: appMain.currencyStore
-                        communityTokensStore: appMain.communityTokensStore
-                        openCreateChat: createChatView.opened
-                        isChatSectionModule: true
+                    sourceComponent: CreateChatView {
+                        width: Math.min(Math.max(implicitWidth, createChatView.defaultWidth), createChatView.parent.width)
+                        utilsStore: appMain.utilsStore
+                        rootStore: ChatStores.RootStore {
+                            contactsStore: appMain.contactsStore
+                            currencyStore: appMain.currencyStore
+                            communityTokensStore: appMain.communityTokensStore
+                            openCreateChat: createChatView.opened
+                            isChatSectionModule: true
+                        }
+                        createChatPropertiesStore: appMain.createChatPropertiesStore
+
+                        mutualContactsModel: contactsModelAdaptor.mutualContacts
+                        allContactsModel: appMain.contactsStore.contactsModel
+
+                        emojiPopup: statusEmojiPopup.item
+                        stickersPopup: statusStickersPopupLoader.item
                     }
-                    createChatPropertiesStore: appMain.createChatPropertiesStore
-
-                    mutualContactsModel: contactsModelAdaptor.mutualContacts
-                    allContactsModel: appMain.contactsStore.contactsModel
-
-                    emojiPopup: statusEmojiPopup.item
-                    stickersPopup: statusStickersPopupLoader.item
                 }
             }
         }
@@ -2218,7 +2405,7 @@ Item {
         bottomItemsModel: sidebarAdaptor.bottomItemsModel
 
 
-        acVisible: d.activeSectionType === Constants.appSection.activityCenter // FIXME AC should not be a section
+        acVisible: mainLayoutItem.openACCenterPanel
         acHasUnseenNotifications: appMain.activityCenterStore.hasUnseenNotifications
         acUnreadNotificationsCount: appMain.activityCenterStore.unreadNotificationsCount
 
@@ -2240,23 +2427,13 @@ Item {
         }
         thirdpartyServicesEnabled: appMain.rootStore.thirdpartyServicesEnabled
 
-        // FIXME AC should not be a section; remove `prevSectionId` then
-        property string prevSectionId: appMain.rootStore.activeSectionId
-        onActivityCenterRequested: function(shouldShow) {
-            // TODO(#18908): This will be the connection needed:
-            // activityCenterPanelItem.StatusLayoutState.opened = shouldShow
-            if (shouldShow) {
-                appMain.rootStore.setActiveSectionBySectionType(Constants.appSection.activityCenter)
-            } else {
-                changeAppSectionBySectionId(prevSectionId)
-            }
-        }
-
+        onActivityCenterRequested: function(shouldShow) { mainLayoutItem.openACCenterPanel = shouldShow }
         onSetCurrentUserStatusRequested: status => appMain.rootStore.setCurrentUserStatus(status)
         onViewProfileRequested: pubKey => Global.openProfilePopup(pubKey)
-
         onItemActivated: function(sectionType, sectionId) {
-            prevSectionId = sectionId
+            // Ensure Activity Center Panel is closed when manual navigation done
+            mainLayoutItem.openACCenterPanel = false
+
             if (sectionType === Constants.appSection.swap) {
                 popupRequestsHandler.swapModalHandler.launchSwap()
             } else {
