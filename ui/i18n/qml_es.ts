@@ -6842,6 +6842,33 @@ Recuerda tu contraseña y no la compartas con nadie.</translation>
     </message>
 </context>
 <context>
+    <name>EnablePushNotificationsPopup</name>
+    <message>
+        <source>Enable push notifications</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Notifications include alerts, sounds, and icon badges, and can be configured in Settings / Notifications &amp; Sounds.&lt;br&gt;&lt;br&gt;Status uses Apple (APNs) and Google (Firebase) push services only to deliver notifications. No one — including Apple, Google, or Status — can access or read your messages. They remain private.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Maybe later</source>
+        <translation type="unfinished">Quizás más tarde</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation type="unfinished">Listo</translation>
+    </message>
+    <message>
+        <source>Open settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation type="unfinished">Continuar</translation>
+    </message>
+</context>
+<context>
     <name>EnsAddedView</name>
     <message>
         <source>ENS usernames</source>
@@ -8213,6 +8240,10 @@ Tarifa L2: %2</translation>
     </message>
     <message>
         <source>Swap is not available in the testnet mode.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Push notifications enabled</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -12632,6 +12663,14 @@ al cargar</translation>
     <message>
         <source>Most recent</source>
         <translation>Más reciente</translation>
+    </message>
+    <message>
+        <source>&lt;font color=&apos;%1&apos;&gt;Enable Push notifications in your device Settings&lt;/font&gt;&lt;br&gt;&lt;br&gt;Before enabling mobile push notifications in the app below, enable them in &lt;font color=&apos;%1&apos;&gt;your device settings&lt;/font&gt; first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enable mobile push notifications in the app</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -19498,7 +19537,11 @@ Si una transacción con un nonce más bajo está pendiente, las transacciones co
     <name>main</name>
     <message>
         <source>Status Desktop</source>
-        <translation>Escritorio de Status</translation>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hello World</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
