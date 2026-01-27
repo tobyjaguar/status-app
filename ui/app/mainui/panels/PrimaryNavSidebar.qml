@@ -71,6 +71,10 @@ Control {
     // Slide in/out from the left.
     x: alwaysVisible ? 0 : (-width + width * position)
 
+    background: Rectangle {
+        color: Theme.palette.baseColor4
+    }
+
     // Animate snapping when not directly driven by a drag/swipe.
     Behavior on position {
         enabled: !d.dragActive && !root.alwaysVisible
@@ -84,15 +88,14 @@ Control {
     function close() { if (root.alwaysVisible) return; d.dragActive = false; position = 0.0 } 
     function toggle() { root.position == 0.0 ? open() : close() }
 
-
     // Padding and spacing were previously Drawer properties; keep them as locals.
     topPadding: parent.SafeArea.margins.top + Theme.defaultHalfPadding
     bottomPadding: parent.SafeArea.margins.bottom + Theme.defaultHalfPadding
     leftPadding: parent.SafeArea.margins.left + Theme.defaultHalfPadding
-    rightPadding: 0
+    rightPadding: alwaysVisible ? Theme.defaultHalfPadding : 0
     spacing: Theme.defaultHalfPadding
 
-    implicitWidth: 60 + leftPadding
+    implicitWidth: 60 + root.leftPadding + root.rightPadding // by design
 
     QtObject {
         id: d
