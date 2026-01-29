@@ -82,6 +82,7 @@ endif()
 
 add_subdirectory(../../vendor/SortFilterProxyModel SortFilterProxyModel)
 add_subdirectory(../../vendor/qzxing/src qzxing)
+add_subdirectory(../MobileWebView MobileWebView)
 
 target_compile_options(qzxing PRIVATE -w)
 target_compile_options(SortFilterProxyModel PRIVATE -w)
@@ -135,7 +136,6 @@ endif ()
 if (${STATUSQ_SHADOW_BUILD})
     add_definitions(-DBUNDLE_QML_RESOURCES)
     set(STATUSQ_QRC_FILES src/statusq.qrc
-        src/CustomWebView/customwebview.qrc
         src/assets/fonts/fonts.qrc
         src/assets/img/img.qrc
         src/assets/png/png.qrc
@@ -240,71 +240,24 @@ if (${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
     find_library(Foundation Foundation)
     find_library(Security Security)
     find_library(LocalAuthentication LocalAuthentication)
-    find_library(WebKit WebKit)
-    target_link_libraries(${PROJECT_NAME} PRIVATE ${AppKit} ${Foundation} ${Security} ${LocalAuthentication} ${WebKit})
+    target_link_libraries(${PROJECT_NAME} PRIVATE ${AppKit} ${Foundation} ${Security} ${LocalAuthentication})
     target_sources(StatusQ PRIVATE
         src/keychain_apple.mm
-        # Unified MobileWebViewBackend
-        include/StatusQ/mobilewebviewbackend.h
-        src/CustomWebView/common/mobilewebviewbackend.cpp
-        src/CustomWebView/common/mobilewebviewbackend_p.h
-        src/CustomWebView/common/origin_utils.h
-        src/CustomWebView/common/origin_utils.cpp
-        src/CustomWebView/common/webchanneltransport.h
-        src/CustomWebView/common/webchanneltransport.cpp
-        src/CustomWebView/darwin/mobilewebviewbackend_darwin.mm
-        src/CustomWebView/darwin/navigationdelegate.h
-        src/CustomWebView/darwin/navigationdelegate.mm
-        src/CustomWebView/darwin/userscripts.h
-        src/CustomWebView/darwin/userscripts.mm
-        src/CustomWebView/darwin/origin_utils.h
-        src/CustomWebView/darwin/origin_utils.mm
-        src/CustomWebView/darwin/script_utils.h
-        src/CustomWebView/darwin/script_utils.mm
-        src/CustomWebView/darwin/dispatch_utils.h
     )
 elseif (${CMAKE_SYSTEM_NAME} MATCHES "iOS")
     find_library(UIKit UIKit)
     find_library(Foundation Foundation)
     find_library(Security Security)
     find_library(LocalAuthentication LocalAuthentication)
-    find_library(WebKit WebKit)
-    target_link_libraries(${PROJECT_NAME} PRIVATE ${UIKit} ${Foundation} ${Security} ${LocalAuthentication} ${WebKit})
+    target_link_libraries(${PROJECT_NAME} PRIVATE ${UIKit} ${Foundation} ${Security} ${LocalAuthentication})
     target_sources(StatusQ PRIVATE
         src/ios_utils.mm
         src/keychain_apple.mm
-        # Unified MobileWebViewBackend
-        include/StatusQ/mobilewebviewbackend.h
-        src/CustomWebView/common/mobilewebviewbackend.cpp
-        src/CustomWebView/common/mobilewebviewbackend_p.h
-        src/CustomWebView/common/origin_utils.h
-        src/CustomWebView/common/origin_utils.cpp
-        src/CustomWebView/common/webchanneltransport.h
-        src/CustomWebView/common/webchanneltransport.cpp
-        src/CustomWebView/darwin/mobilewebviewbackend_darwin.mm
-        src/CustomWebView/darwin/navigationdelegate.h
-        src/CustomWebView/darwin/navigationdelegate.mm
-        src/CustomWebView/darwin/userscripts.h
-        src/CustomWebView/darwin/userscripts.mm
-        src/CustomWebView/darwin/origin_utils.h
-        src/CustomWebView/darwin/origin_utils.mm
-        src/CustomWebView/darwin/script_utils.h
-        src/CustomWebView/darwin/script_utils.mm
-        src/CustomWebView/darwin/dispatch_utils.h
     )
 elseif (${CMAKE_SYSTEM_NAME} MATCHES "Android")
     target_sources(StatusQ PRIVATE
         src/keychain_android.cpp
         src/safutils_android.cpp
-        # Unified MobileWebViewBackend
-        include/StatusQ/mobilewebviewbackend.h
-        src/CustomWebView/common/mobilewebviewbackend.cpp
-        src/CustomWebView/common/mobilewebviewbackend_p.h
-        src/CustomWebView/common/origin_utils.h
-        src/CustomWebView/common/origin_utils.cpp
-        src/CustomWebView/common/webchanneltransport.h
-        src/CustomWebView/common/webchanneltransport.cpp
-        src/CustomWebView/android/mobilewebviewbackend_android.cpp
     )
 else ()
     target_sources(StatusQ PRIVATE
@@ -339,6 +292,7 @@ target_link_libraries(StatusQ PRIVATE
         SortFilterProxyModel
         QtModelsToolkit
         MobileUI
+        MobileWebView
         qzxing
         )
 
@@ -353,6 +307,12 @@ target_include_directories(StatusQ PUBLIC include)
 install(TARGETS StatusQ
         RUNTIME DESTINATION StatusQ
         LIBRARY DESTINATION StatusQ
+        )
+
+install(TARGETS MobileWebView
+        RUNTIME DESTINATION StatusQ
+        LIBRARY DESTINATION StatusQ
+        ARCHIVE DESTINATION StatusQ
         )
 
 # https://doc.qt.io/qtcreator/creator-qml-modules-with-plugins.html#importing-qml-modules

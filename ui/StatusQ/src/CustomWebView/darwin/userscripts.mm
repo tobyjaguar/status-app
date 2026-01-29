@@ -1,4 +1,4 @@
-#include "StatusQ/mobilewebviewbackend.h"
+#include "MobileWebView/mobilewebviewbackend.h"
 
 #if defined(Q_OS_MACOS) || defined(Q_OS_IOS)
 

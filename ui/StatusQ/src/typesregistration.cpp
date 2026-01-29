@@ -22,7 +22,7 @@
 #include "StatusQ/statuslayoutstate.h"
 
 #if defined(Q_OS_ANDROID) || defined(Q_OS_MACOS) || defined(Q_OS_IOS)
-#include "StatusQ/mobilewebviewbackend.h"
+#include "MobileWebView/mobilewebviewbackend.h"
 #endif
 
 #include <qtmodelstoolkit/registerqmltypes.h>
