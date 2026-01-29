@@ -244,8 +244,15 @@ if (${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
     target_link_libraries(${PROJECT_NAME} PRIVATE ${AppKit} ${Foundation} ${Security} ${LocalAuthentication} ${WebKit})
     target_sources(StatusQ PRIVATE
         src/keychain_apple.mm
-        include/StatusQ/darwinwebviewbackend.h
-        src/CustomWebView/darwin/webviewbackend.mm
+        # Unified MobileWebViewBackend
+        include/StatusQ/mobilewebviewbackend.h
+        src/CustomWebView/common/mobilewebviewbackend.cpp
+        src/CustomWebView/common/mobilewebviewbackend_p.h
+        src/CustomWebView/common/origin_utils.h
+        src/CustomWebView/common/origin_utils.cpp
+        src/CustomWebView/common/webchanneltransport.h
+        src/CustomWebView/common/webchanneltransport.cpp
+        src/CustomWebView/darwin/mobilewebviewbackend_darwin.mm
         src/CustomWebView/darwin/navigationdelegate.h
         src/CustomWebView/darwin/navigationdelegate.mm
         src/CustomWebView/darwin/userscripts.h
@@ -255,8 +262,6 @@ if (${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
         src/CustomWebView/darwin/script_utils.h
         src/CustomWebView/darwin/script_utils.mm
         src/CustomWebView/darwin/dispatch_utils.h
-        src/CustomWebView/darwin/darwinwebchanneltransport.h
-        src/CustomWebView/darwin/darwinwebchanneltransport.mm
     )
 elseif (${CMAKE_SYSTEM_NAME} MATCHES "iOS")
     find_library(UIKit UIKit)
@@ -268,8 +273,15 @@ elseif (${CMAKE_SYSTEM_NAME} MATCHES "iOS")
     target_sources(StatusQ PRIVATE
         src/ios_utils.mm
         src/keychain_apple.mm
-        include/StatusQ/darwinwebviewbackend.h
-        src/CustomWebView/darwin/webviewbackend.mm
+        # Unified MobileWebViewBackend
+        include/StatusQ/mobilewebviewbackend.h
+        src/CustomWebView/common/mobilewebviewbackend.cpp
+        src/CustomWebView/common/mobilewebviewbackend_p.h
+        src/CustomWebView/common/origin_utils.h
+        src/CustomWebView/common/origin_utils.cpp
+        src/CustomWebView/common/webchanneltransport.h
+        src/CustomWebView/common/webchanneltransport.cpp
+        src/CustomWebView/darwin/mobilewebviewbackend_darwin.mm
         src/CustomWebView/darwin/navigationdelegate.h
         src/CustomWebView/darwin/navigationdelegate.mm
         src/CustomWebView/darwin/userscripts.h
@@ -279,13 +291,20 @@ elseif (${CMAKE_SYSTEM_NAME} MATCHES "iOS")
         src/CustomWebView/darwin/script_utils.h
         src/CustomWebView/darwin/script_utils.mm
         src/CustomWebView/darwin/dispatch_utils.h
-        src/CustomWebView/darwin/darwinwebchanneltransport.h
-        src/CustomWebView/darwin/darwinwebchanneltransport.mm
     )
 elseif (${CMAKE_SYSTEM_NAME} MATCHES "Android")
     target_sources(StatusQ PRIVATE
         src/keychain_android.cpp
         src/safutils_android.cpp
+        # Unified MobileWebViewBackend
+        include/StatusQ/mobilewebviewbackend.h
+        src/CustomWebView/common/mobilewebviewbackend.cpp
+        src/CustomWebView/common/mobilewebviewbackend_p.h
+        src/CustomWebView/common/origin_utils.h
+        src/CustomWebView/common/origin_utils.cpp
+        src/CustomWebView/common/webchanneltransport.h
+        src/CustomWebView/common/webchanneltransport.cpp
+        src/CustomWebView/android/mobilewebviewbackend_android.cpp
     )
 else ()
     target_sources(StatusQ PRIVATE

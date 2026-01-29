@@ -7,7 +7,7 @@
 #include <QObject>
 #include <memory>
 
-class DarwinWebViewBackend;
+class MobileWebViewBackend;
 
 // UserScriptInfo - Information about a user script to inject
 struct UserScriptInfo {
@@ -21,7 +21,7 @@ struct UserScriptInfo {
 
 // QtBridgeHandler - Objective-C handler for receiving messages from JavaScript via webkit.messageHandlers.qtbridge.postMessage()
 @interface QtBridgeHandler : NSObject <WKScriptMessageHandler>
-@property (nonatomic, assign) DarwinWebViewBackend *owner;
+@property (nonatomic, assign) MobileWebViewBackend *owner;
 @property (nonatomic, strong) NSSet<NSString *> *allowedOrigins;
 @end
 
@@ -68,7 +68,7 @@ public:
 class UserScriptsManager
 {
 public:
-    explicit UserScriptsManager(WKWebView *webView, DarwinWebViewBackend *owner);
+    explicit UserScriptsManager(WKWebView *webView, MobileWebViewBackend *owner);
     ~UserScriptsManager();
 
     // Sets up: clears existing scripts/handlers, registers qtbridge handler, injects bootstrap scripts, qwebchannel.js, and user scripts
@@ -104,7 +104,7 @@ private:
     void injectScript(const QString &source, bool forMainFrameOnly, bool inIsolatedWorld = false);
 
     WKWebView *m_webView = nullptr;
-    DarwinWebViewBackend *m_owner = nullptr;
+    MobileWebViewBackend *m_owner = nullptr;
     QtBridgeHandler *m_bridgeHandler = nullptr;
     std::unique_ptr<WorldContext> m_worldContext;
     QString m_bridgeNs;

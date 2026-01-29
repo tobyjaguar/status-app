@@ -49,8 +49,8 @@ StatusSectionLayout {
 
     property bool isDebugEnabled: false
     property string platformOS: Qt.platform.os
-    property bool useWebViewAdapter: false
-    readonly property Component webViewAdapterComponent: useWebViewAdapter ? darwinWebViewAdapterComponent : webEngineAdapterComponent
+    property bool useWebViewAdapter: true
+    readonly property Component webViewAdapterComponent: useWebViewAdapter ? mobileWebViewAdapterComponent : webEngineAdapterComponent
 
     signal sendToRecipientRequested(string address)
 
@@ -474,9 +474,9 @@ StatusSectionLayout {
     }
 
     Component {
-        id: darwinWebViewAdapterComponent
-        DarwinWebViewAdapter {
-            id: darwinWebViewAdapterItem
+        id: mobileWebViewAdapterComponent
+        MobileWebViewAdapter {
+            id: mobileWebViewAdapterItem
             anchors.fill: parent
             bookmarksStore: root.bookmarksStore
             downloadsStore: root.downloadsStore

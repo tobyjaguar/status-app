@@ -1,8 +1,9 @@
-#include "StatusQ/darwinwebviewbackend.h"
+#include "StatusQ/mobilewebviewbackend.h"
 
 #if defined(Q_OS_MACOS) || defined(Q_OS_IOS)
 
 #include "userscripts.h"
+#include "../common/origin_utils.h"
 #include "origin_utils.h"
 #include "script_utils.h"
 #include "dispatch_utils.h"
@@ -210,7 +211,7 @@ static std::unique_ptr<WorldContext> createWorldContext()
     }
 
     // Forward to Qt on the main queue for thread safety
-    DarwinWebViewBackend *backend = self.owner;
+    MobileWebViewBackend *backend = self.owner;
     QString qBody = QString::fromNSString(body);
 
     runOnMainThread(^{
@@ -224,7 +225,7 @@ static std::unique_ptr<WorldContext> createWorldContext()
 
 #pragma mark - UserScriptsManager Implementation
 
-UserScriptsManager::UserScriptsManager(WKWebView *webView, DarwinWebViewBackend *owner)
+UserScriptsManager::UserScriptsManager(WKWebView *webView, MobileWebViewBackend *owner)
     : m_webView(webView)
     , m_owner(owner)
 {

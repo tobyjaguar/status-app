@@ -6,21 +6,13 @@
 #include <QVariantList>
 #include <QWebChannel>
 
-#if defined(Q_OS_MACOS) || defined(Q_OS_IOS)
+#if defined(Q_OS_ANDROID) || defined(Q_OS_MACOS) || defined(Q_OS_IOS)
 
-#ifdef __OBJC__
-@class WKWebView;
-@class NavigationDelegate;
-#else
-class WKWebView;
-class NavigationDelegate;
-#endif
+class MobileWebViewBackendPrivate;
 
-class UserScriptsManager;
-class DarwinWebChannelTransport;
-
-// Native WKWebView integration for macOS/iOS as a QQuickItem
-class DarwinWebViewBackend : public QQuickItem
+// Unified native WebView integration for mobile platforms (Android, macOS, iOS)
+// Uses pimpl pattern to hide platform-specific implementation details
+class MobileWebViewBackend : public QQuickItem
 {
     Q_OBJECT
     QML_ELEMENT
@@ -32,30 +24,26 @@ class DarwinWebViewBackend : public QQuickItem
     Q_PROPERTY(QWebChannel* webChannel READ webChannel WRITE setWebChannel NOTIFY webChannelChanged)
 
 public:
-    explicit DarwinWebViewBackend(QQuickItem *parent = nullptr);
-    ~DarwinWebViewBackend() override;
+    explicit MobileWebViewBackend(QQuickItem *parent = nullptr);
+    ~MobileWebViewBackend() override;
 
+    // Property accessors
     bool loading() const;
-    void setLoading(bool loading);
-
     bool loaded() const;
-    void setLoaded(bool loaded);
-
     QUrl url() const;
     void setUrl(const QUrl &url);
-
     QVariantList userScripts() const;
     void setUserScripts(const QVariantList &scripts);
-
     QString webChannelNamespace() const;
     void setWebChannelNamespace(const QString &ns);
-
     QWebChannel* webChannel() const;
     void setWebChannel(QWebChannel* channel);
 
+    // Internal methods (used by private implementation and platform delegates)
     void updateUrlState(const QUrl &url);
-
     void updateAllowedOrigins(const QStringList &origins);
+    void setLoadingState(bool loading);
+    void setLoadedState(bool loaded);
 
 public slots:
     void loadUrl(const QUrl &url);
@@ -93,26 +81,8 @@ protected:
     void updatePolish() override;
 
 private:
-    void setupNativeView();
-    void updateNativeViewGeometry();
-    void updateNativeViewVisibility();
-    void ensureBridgeInstalled();
-
-private:
-    WKWebView *m_webView = nullptr;
-    NavigationDelegate *m_navigationDelegate = nullptr;
-    UserScriptsManager *m_userScriptsManager = nullptr;
-    void *m_hostView = nullptr;
-    bool m_loading = false;
-    bool m_loaded = false;
-    bool m_nativeViewSetup = false;
-    bool m_bridgeInstalled = false;
-    QUrl m_url;
-    QVariantList m_userScripts;
-    QString m_webChannelNamespace = QStringLiteral("qt");
-    QString m_invokeKey;
-    QWebChannel *m_channel = nullptr;
-    DarwinWebChannelTransport *m_transport = nullptr;
+    Q_DECLARE_PRIVATE(MobileWebViewBackend)
+    QScopedPointer<MobileWebViewBackendPrivate> d_ptr;
 };
 
-#endif
+#endif // Q_OS_ANDROID || Q_OS_MACOS || Q_OS_IOS

@@ -2,9 +2,9 @@
 
 #import <WebKit/WebKit.h>
 
-class DarwinWebViewBackend;
+class MobileWebViewBackend;
 
 @interface NavigationDelegate : NSObject <WKNavigationDelegate>
-@property (nonatomic, assign) DarwinWebViewBackend *owner;
+@property (nonatomic, assign) MobileWebViewBackend *owner;
 @end
 

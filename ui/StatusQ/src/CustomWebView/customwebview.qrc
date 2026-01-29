@@ -2,5 +2,6 @@
     <qresource prefix="/CustomWebView">
         <file>js/bootstrap_page.js</file>
         <file>js/bootstrap_bridge.js</file>
+        <file>js/bootstrap_bridge_android.js</file>
     </qresource>
 </RCC>

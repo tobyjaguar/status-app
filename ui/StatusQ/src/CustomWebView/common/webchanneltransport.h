@@ -4,16 +4,13 @@
 #include <QStringList>
 #include <QJsonObject>
 
-class DarwinWebViewBackend;
-
-// Qt transport layer for DarwinWebViewBackend
-// Bridges the native WKWebView message handler with Qt's WebChannel system
-class DarwinWebChannelTransport : public QWebChannelAbstractTransport {
+// Common WebChannel transport layer for mobile WebView backends
+// Bridges native WebView message handlers with Qt's WebChannel system
+// This class unifies the duplicate implementations from Android and Darwin
+class WebChannelTransport : public QWebChannelAbstractTransport {
     Q_OBJECT
 public:
-    explicit DarwinWebChannelTransport(DarwinWebViewBackend *backend, 
-                                        const QString &ns, 
-                                        QObject *parent = nullptr);
+    explicit WebChannelTransport(QObject *parent = nullptr);
     
     // Send a message from QWebChannel -> JavaScript
     void sendMessage(const QJsonObject &message) override;
@@ -30,9 +27,12 @@ public slots:
                           const QString &reportedOrigin, 
                           bool isMainFrame);
     
+signals:
+    // Emitted when a message needs to be sent to JavaScript
+    // The backend implementation should connect to this and forward to the native WebView
+    void sendMessageRequested(const QString &json);
+    
 private:
-    DarwinWebViewBackend *m_backend = nullptr;
-    QString m_ns;
     QString m_invokeKey;
     QStringList m_allowedOrigins;
 };
