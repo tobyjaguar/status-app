@@ -67,6 +67,9 @@ Control {
     // Render avatar as a circle when true; otherwise keep original image shape.
     property bool isCircularAvatar: true
 
+    // Enables or disables avatar click interaction.
+    property bool isAvatarClickable: false
+
     // ──────────────────────────────────────────────────────────────────────────
      // Header parameters
      // ──────────────────────────────────────────────────────────────────────────
@@ -151,6 +154,7 @@ Control {
 
     // Emitted when the card surface is clicked.
     signal clicked()
+    signal avatarClicked()
 
     QtObject {
         id: d
@@ -203,8 +207,8 @@ Control {
         Rectangle {
             anchors.right: parent.right
             anchors.top: parent.top
-            anchors.margins: Theme.halfPadding
-            width: Theme.halfPadding
+            anchors.margins: Math.max(Theme.halfPadding, 8)
+            width: Math.max(Theme.halfPadding, 8)
             height: width
             radius: width / 2
             color: d.unreadDotColor
@@ -229,8 +233,10 @@ Control {
             avatarSource: root.avatarSource
             badgeIconName: root.badgeIconName
             circular: root.isCircularAvatar
-            isAvatarClickable: false
+            isAvatarClickable: root.isAvatarClickable
             isBadgeClickable: false
+
+            onAvatarClicked: root.avatarClicked()
         }
 
         // Main content area
