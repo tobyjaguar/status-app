@@ -1,8 +1,9 @@
 import QtQuick
 
 import StatusQ.Core
+import StatusQ.Core.Utils as SQUtils
 
-QtObject {
+SQUtils.QObject {
     id: root
 
     property string id: ""

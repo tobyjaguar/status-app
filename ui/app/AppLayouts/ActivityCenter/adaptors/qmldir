@@ -1,0 +1,5 @@
+ActivityCenterAdaptor 1.0 ActivityCenterAdaptor.qml
+NotificationAdaptorBase 1.0 NotificationAdaptorBase.qml
+NotificationAdaptorContactRequest 1.0 NotificationAdaptorContactRequest.qml
+NotificationAdaptorMessenger 1.0 NotificationAdaptorMessenger.qml
+NotificationAdaptorSystemNews 1.0 NotificationAdaptorSystemNews.qml

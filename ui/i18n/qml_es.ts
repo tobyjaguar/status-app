@@ -247,6 +247,81 @@
     </message>
 </context>
 <context>
+    <name>ActivityCenterAdaptor</name>
+    <message>
+        <source>Invitation to join community</source>
+        <translation>Invitación a unirse a la comunidad</translation>
+    </message>
+    <message>
+        <source>Community membership request</source>
+        <translation>Solicitud de membresía</translation>
+    </message>
+    <message>
+        <source>Request to join community accepted</source>
+        <translation>Solicitud para unirse a la comunidad aceptada</translation>
+    </message>
+    <message>
+        <source>You have been kicked out of community</source>
+        <translation>Le han expulsado de la comunidad</translation>
+    </message>
+    <message>
+        <source>You have been &lt;font color=&apos;%1&apos;&gt;banned&lt;/font&gt; from community</source>
+        <translation>Ha sido &lt;font color=&apos;%1&apos;&gt;baneado&lt;/font&gt; de la comunidad</translation>
+    </message>
+    <message>
+        <source>You have been &lt;font color=&apos;%1&apos;&gt;unbanned&lt;/font&gt; in community</source>
+        <translation>Ha sido &lt;font color=&apos;%1&apos;&gt;desbaneado&lt;/font&gt; en la comunidad</translation>
+    </message>
+    <message>
+        <source>You’re received a token in community</source>
+        <translation>Ha recibido un token de la comunidad</translation>
+    </message>
+    <message>
+        <source>You received your first community token</source>
+        <translation>Ha recibido su primer token de la comunidad</translation>
+    </message>
+    <message>
+        <source>Community tokens are created by the community and aren’t verified. Always check their source before interacting.</source>
+        <translation>Los tokens de la comunidad son creados por la propia comunidad y no están verificados. Verifica siempre su origen antes de interactuar con ellos.</translation>
+    </message>
+    <message>
+        <source>You received the owner token from @contact</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ownership transfer</source>
+        <translation>Transferencia de propiedad</translation>
+    </message>
+    <message>
+        <source>&lt;font color=&apos;%1&apos;&gt;You are now the owner of the community&lt;/font&gt;</source>
+        <translation>&lt;font color=&apos;%1&apos;&gt;Ahora eres el propietario de la comunidad&lt;/font&gt;</translation>
+    </message>
+    <message>
+        <source>&lt;font color=&apos;%1&apos;&gt;You no longer control the community&lt;/font&gt;</source>
+        <translation>&lt;font color=&apos;%1&apos;&gt;Ya no controlas la comunidad&lt;/font&gt;</translation>
+    </message>
+    <message>
+        <source>&lt;font color=&apos;%1&apos;&gt;Failed&lt;/font&gt;</source>
+        <translation>&lt;font color=&apos;%1&apos;&gt;Fallido&lt;/font&gt;</translation>
+    </message>
+    <message>
+        <source>&lt;font color=&apos;%1&apos;&gt;Declined&lt;/font&gt;</source>
+        <translation>&lt;font color=&apos;%1&apos;&gt;Declinada&lt;/font&gt;</translation>
+    </message>
+    <message>
+        <source>To continue to be a member of community, you need to share your accounts</source>
+        <translation>Para seguir siendo miembro de la comunidad, debes compartir tus cuentas</translation>
+    </message>
+    <message>
+        <source>You’re added to private group chat</source>
+        <translation>Ha sido añadido a un chat grupal privado</translation>
+    </message>
+    <message>
+        <source>&lt;font color=&apos;%1&apos;&gt;Accepted&lt;/font&gt;</source>
+        <translation>&lt;font color=&apos;%1&apos;&gt;Aceptada&lt;/font&gt;</translation>
+    </message>
+</context>
+<context>
     <name>ActivityCenterLayout</name>
     <message>
         <source>Notifications</source>
@@ -12466,6 +12541,36 @@ al cargar</translation>
     <message>
         <source>Type json-rpc message... e.g {&quot;method&quot;: &quot;eth_accounts&quot;}</source>
         <translation>Escribe mensaje json-rpc... ej. {&quot;method&quot;: &quot;eth_accounts&quot;}</translation>
+    </message>
+</context>
+<context>
+    <name>NotificationAdaptorContactRemoved</name>
+    <message>
+        <source>Removed you from contacts</source>
+        <translation>Le eliminó de sus contactos</translation>
+    </message>
+</context>
+<context>
+    <name>NotificationAdaptorContactRequest</name>
+    <message>
+        <source>New contact request</source>
+        <translation>Nueva solicitud de contacto</translation>
+    </message>
+    <message>
+        <source>New contact request sent</source>
+        <translation>Nueva solicitud de contacto enviada</translation>
+    </message>
+    <message>
+        <source>Pending</source>
+        <translation>Pendiente</translation>
+    </message>
+    <message>
+        <source>&lt;font color=&apos;%1&apos;&gt;Accepted&lt;/font&gt;</source>
+        <translation>&lt;font color=&apos;%1&apos;&gt;Aceptada&lt;/font&gt;</translation>
+    </message>
+    <message>
+        <source>&lt;font color=&apos;%1&apos;&gt;Declined&lt;/font&gt;</source>
+        <translation>&lt;font color=&apos;%1&apos;&gt;Declinada&lt;/font&gt;</translation>
     </message>
 </context>
 <context>

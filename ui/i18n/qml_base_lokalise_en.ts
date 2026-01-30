@@ -302,6 +302,99 @@
     </message>
   </context>
   <context>
+    <name>ActivityCenterAdaptor</name>
+    <message>
+      <source>Invitation to join community</source>
+      <comment>ActivityCenterAdaptor</comment>
+      <translation>Invitation to join community</translation>
+    </message>
+    <message>
+      <source>Community membership request</source>
+      <comment>ActivityCenterAdaptor</comment>
+      <translation>Community membership request</translation>
+    </message>
+    <message>
+      <source>Request to join community accepted</source>
+      <comment>ActivityCenterAdaptor</comment>
+      <translation>Request to join community accepted</translation>
+    </message>
+    <message>
+      <source>You have been kicked out of community</source>
+      <comment>ActivityCenterAdaptor</comment>
+      <translation>You have been kicked out of community</translation>
+    </message>
+    <message>
+      <source>You have been &lt;font color=&#39;%1&#39;&gt;banned&lt;/font&gt; from community</source>
+      <comment>ActivityCenterAdaptor</comment>
+      <translation>You have been &lt;font color=&#39;%1&#39;&gt;banned&lt;/font&gt; from community</translation>
+    </message>
+    <message>
+      <source>You have been &lt;font color=&#39;%1&#39;&gt;unbanned&lt;/font&gt; in community</source>
+      <comment>ActivityCenterAdaptor</comment>
+      <translation>You have been &lt;font color=&#39;%1&#39;&gt;unbanned&lt;/font&gt; in community</translation>
+    </message>
+    <message>
+      <source>You’re received a token in community</source>
+      <comment>ActivityCenterAdaptor</comment>
+      <translation>You’re received a token in community</translation>
+    </message>
+    <message>
+      <source>You received your first community token</source>
+      <comment>ActivityCenterAdaptor</comment>
+      <translation>You received your first community token</translation>
+    </message>
+    <message>
+      <source>Community tokens are created by the community and aren’t verified. Always check their source before interacting.</source>
+      <comment>ActivityCenterAdaptor</comment>
+      <translation>Community tokens are created by the community and aren’t verified. Always check their source before interacting.</translation>
+    </message>
+    <message>
+      <source>You received the owner token from @contact</source>
+      <comment>ActivityCenterAdaptor</comment>
+      <translation>You received the owner token from @contact</translation>
+    </message>
+    <message>
+      <source>Ownership transfer</source>
+      <comment>ActivityCenterAdaptor</comment>
+      <translation>Ownership transfer</translation>
+    </message>
+    <message>
+      <source>&lt;font color=&#39;%1&#39;&gt;You are now the owner of the community&lt;/font&gt;</source>
+      <comment>ActivityCenterAdaptor</comment>
+      <translation>&lt;font color=&#39;%1&#39;&gt;You are now the owner of the community&lt;/font&gt;</translation>
+    </message>
+    <message>
+      <source>&lt;font color=&#39;%1&#39;&gt;You no longer control the community&lt;/font&gt;</source>
+      <comment>ActivityCenterAdaptor</comment>
+      <translation>&lt;font color=&#39;%1&#39;&gt;You no longer control the community&lt;/font&gt;</translation>
+    </message>
+    <message>
+      <source>&lt;font color=&#39;%1&#39;&gt;Failed&lt;/font&gt;</source>
+      <comment>ActivityCenterAdaptor</comment>
+      <translation>&lt;font color=&#39;%1&#39;&gt;Failed&lt;/font&gt;</translation>
+    </message>
+    <message>
+      <source>&lt;font color=&#39;%1&#39;&gt;Declined&lt;/font&gt;</source>
+      <comment>ActivityCenterAdaptor</comment>
+      <translation>&lt;font color=&#39;%1&#39;&gt;Declined&lt;/font&gt;</translation>
+    </message>
+    <message>
+      <source>To continue to be a member of community, you need to share your accounts</source>
+      <comment>ActivityCenterAdaptor</comment>
+      <translation>To continue to be a member of community, you need to share your accounts</translation>
+    </message>
+    <message>
+      <source>You’re added to private group chat</source>
+      <comment>ActivityCenterAdaptor</comment>
+      <translation>You’re added to private group chat</translation>
+    </message>
+    <message>
+      <source>&lt;font color=&#39;%1&#39;&gt;Accepted&lt;/font&gt;</source>
+      <comment>ActivityCenterAdaptor</comment>
+      <translation>&lt;font color=&#39;%1&#39;&gt;Accepted&lt;/font&gt;</translation>
+    </message>
+  </context>
+  <context>
     <name>ActivityCenterLayout</name>
     <message>
       <source>Notifications</source>
@@ -15153,6 +15246,42 @@
       <source>Type json-rpc message... e.g {&#34;method&#34;: &#34;eth_accounts&#34;}</source>
       <comment>NodeLayout</comment>
       <translation>Type json-rpc message... e.g {&#34;method&#34;: &#34;eth_accounts&#34;}</translation>
+    </message>
+  </context>
+  <context>
+    <name>NotificationAdaptorContactRemoved</name>
+    <message>
+      <source>Removed you from contacts</source>
+      <comment>NotificationAdaptorContactRemoved</comment>
+      <translation>Removed you from contacts</translation>
+    </message>
+  </context>
+  <context>
+    <name>NotificationAdaptorContactRequest</name>
+    <message>
+      <source>New contact request</source>
+      <comment>NotificationAdaptorContactRequest</comment>
+      <translation>New contact request</translation>
+    </message>
+    <message>
+      <source>New contact request sent</source>
+      <comment>NotificationAdaptorContactRequest</comment>
+      <translation>New contact request sent</translation>
+    </message>
+    <message>
+      <source>Pending</source>
+      <comment>NotificationAdaptorContactRequest</comment>
+      <translation>Pending</translation>
+    </message>
+    <message>
+      <source>&lt;font color=&#39;%1&#39;&gt;Accepted&lt;/font&gt;</source>
+      <comment>NotificationAdaptorContactRequest</comment>
+      <translation>&lt;font color=&#39;%1&#39;&gt;Accepted&lt;/font&gt;</translation>
+    </message>
+    <message>
+      <source>&lt;font color=&#39;%1&#39;&gt;Declined&lt;/font&gt;</source>
+      <comment>NotificationAdaptorContactRequest</comment>
+      <translation>&lt;font color=&#39;%1&#39;&gt;Declined&lt;/font&gt;</translation>
     </message>
   </context>
   <context>
