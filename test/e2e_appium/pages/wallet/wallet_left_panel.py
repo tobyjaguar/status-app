@@ -20,7 +20,6 @@ class WalletLeftPanel(BasePage):
             timeout=timeout,
         )
 
-<<<<<<< HEAD
     def copy_account_address_via_context_menu(self, index: int = 0, timeout: Optional[int] = 10) -> Optional[str]:
         """Copy wallet address via account context menu.
         
@@ -89,8 +88,6 @@ class WalletLeftPanel(BasePage):
         self.logger.error("Clipboard did not contain a valid address after copy")
         return None
 
-=======
->>>>>>> 50de2ccfdd (test(e2e-mobile): Add receive modal check to wallet test)
     def open_receive_modal(self, timeout: Optional[int] = 10) -> Optional[ReceiveModal]:
         """Open the receive modal from wallet footer.
 
