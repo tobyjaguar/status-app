@@ -474,5 +474,17 @@
         <file>icons/open-tabs.svg</file>
         <file>icons/bookmark-added.svg</file>
         <file>icons/webhomepage.svg</file>
+        <file>icons/chat/bold.svg</file>
+        <file>icons/chat/camera.svg</file>
+        <file>icons/chat/code.svg</file>
+        <file>icons/chat/image.svg</file>
+        <file>icons/chat/italic.svg</file>
+        <file>icons/chat/mention.svg</file>
+        <file>icons/chat/quote.svg</file>
+        <file>icons/chat/smile.svg</file>
+        <file>icons/chat/strikethrough.svg</file>
+        <file>icons/chat/style.svg</file>
+        <file>icons/chat/token.svg</file>
+        <file>icons/chat/up.svg</file>
     </qresource>
 </RCC>
