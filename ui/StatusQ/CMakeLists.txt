@@ -328,7 +328,7 @@ FetchContent_Declare(
   SCodes
 
   GIT_REPOSITORY https://github.com/status-im/SCodes.git
-  GIT_TAG c0647299d6be021ac59f57e031c794bd58757efe
+  GIT_TAG e1d8ef13212254caf786cc3dc11b2d87be5aa524
     SOURCE_SUBDIR src
 )
 
