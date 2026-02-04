@@ -28,6 +28,7 @@ OnboardingPage {
 
     required property int keycardState
     required property string keycardUID
+    required property string keycardKeyUID
     required property int keycardRemainingPinAttempts
     required property int keycardRemainingPukAttempts
 
@@ -101,7 +102,7 @@ OnboardingPage {
         property bool biometricsFailed
 
         readonly property bool currentProfileIsKeycard: loginUserSelector.keycardCreatedAccount
-        readonly property bool isWrongKeycard: !!root.keycardUID && loginUserSelector.selectedProfileKeyId !== root.keycardUID
+        readonly property bool isWrongKeycard: !!root.keycardUID && loginUserSelector.selectedProfileKeyId !== root.keycardKeyUID
 
         readonly property int loginModelCount: root.loginAccountsModel.ModelCount.count
         onLoginModelCountChanged: setSelectedLoginUser()
@@ -149,9 +150,6 @@ OnboardingPage {
         })
     }
 
-    Component.onCompleted: {
-        d.setSelectedLoginUser()
-    }
 
     // login errors reporting
     function setAccountLoginError(error: string, wrongPassword: bool) {
@@ -222,7 +220,8 @@ OnboardingPage {
                                       root.keycardState === Onboarding.KeycardState.BlockedPUK
                 isKeycardEnabled: root.isKeycardEnabled
 
-                onSelectedProfileKeyIdChanged: {
+                onKeycardCreatedAccountChanged: {
+
                     root.dismissBiometricsRequested()
 
                     d.resetBiometricsResult()
@@ -293,7 +292,6 @@ OnboardingPage {
                 onDetailedErrorPopupRequested: detailedErrorPopupComp.createObject(root, {detailedError: loginError}).open()
                 onBiometricsRequested: root.biometricsRequested(loginUserSelector.selectedProfileKeyId)
                 onLoginRequested: (pin) => d.doKeycardLogin(pin)
-                onKeycardRequested: root.keycardRequested()
             }
 
             Item { Layout.fillHeight: true }

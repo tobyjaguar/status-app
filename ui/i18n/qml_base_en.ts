@@ -4279,6 +4279,10 @@ You will remain logged in, and your recovery phrase will be entirely in your han
         <source>Continuing will require a transaction to connect the username with your current chat key.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Temporarily unavailable, will be available in the next release.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>ContactPanel</name>
@@ -9058,10 +9062,6 @@ Are you sure you want to do this?</source>
 <context>
     <name>KeycardEnterPinPage</name>
     <message>
-        <source>Enter Keycard PIN</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>PIN incorrect</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9082,6 +9082,10 @@ Are you sure you want to do this?</source>
     </message>
     <message>
         <source>Unblock using PUK</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enter Keycard PIN</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -9615,10 +9619,6 @@ to login to Status?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Unblock with recovery phrase</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Factory reset Keycard</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9672,6 +9672,10 @@ to login to Status?</source>
     </message>
     <message>
         <source>The Keycard you have inserted is blocked, you will need to unblock it, factory reset or insert a different one</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unblock with recovery phrase</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -9748,10 +9752,6 @@ access to your funds.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Enter Keycard PIN</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>PIN incorrect</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9800,6 +9800,10 @@ access to your funds.</source>
     </message>
     <message>
         <source>Changing PIN failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enter Keycard PIN</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -10476,7 +10480,27 @@ to load</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Oops this isn&apos;t a Keycard.&lt;br&gt;Try using a Keycard instead.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wrong Keycard for this profile</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Issue detecting Keycard.&lt;br&gt;Remove and re-insert reader and Keycard, check no other security keys are plugged in.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Max pairing slots reached.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Keycard blocked</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The scanned Keycard is empty.&lt;br&gt;Use the correct Keycard for this profile.</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
@@ -10496,30 +10520,6 @@ to load</source>
     </message>
     <message>
         <source>Enter Keycard PIN</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Scan keycard</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Oops this isn&apos;t a Keycard.&lt;br&gt;Try using a Keycard instead.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Wrong Keycard for this profile</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Max pairing slots reached.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>The scanned Keycard is empty.&lt;br&gt;Use the correct Keycard for this profile.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Issue detecting Keycard.&lt;br&gt;Remove and re-insert reader and Keycard, check no other security keys are plugged in.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -11414,6 +11414,13 @@ to load</source>
     </message>
     <message>
         <source>Delete message</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MessageReactionsRow</name>
+    <message>
+        <source>Add reaction</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -16229,6 +16236,17 @@ access to your webcam</source>
     </message>
 </context>
 <context>
+    <name>StatusChatInputReplyArea</name>
+    <message>
+        <source>Replying to %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel reply</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>StatusChatListCategoryItem</name>
     <message>
         <source>Add channel inside category</source>
@@ -19476,10 +19494,6 @@ If a transaction with a lower nonce is pending, higher nonce transactions will r
     <name>main</name>
     <message>
         <source>Status Desktop</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Hello World</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

@@ -55,8 +55,6 @@ Page {
     //    "data:var": contains "password" or "pin"
     signal loginRequested(string keyUid, int method, var data)
 
-    signal keycardRequested()
-
     function restartFlow() {
         unload()
         onboardingFlow.restart()
@@ -158,6 +156,7 @@ Page {
 
         keycardState: root.onboardingStore.keycardState
         keycardUID: root.onboardingStore.keycardUID
+        keycardKeyUID: root.onboardingStore.keycardKeyUID
         pinSettingState: root.onboardingStore.pinSettingState
         authorizationState: root.onboardingStore.authorizationState
         restoreKeysExportState: root.onboardingStore.restoreKeysExportState
@@ -176,7 +175,7 @@ Page {
         isSeedPhraseValid: root.onboardingStore.validMnemonic
         isSeedPhraseDuplicate: root.onboardingStore.isMnemonicDuplicate
         validateConnectionString: root.onboardingStore.validateLocalPairingConnectionString
-        tryToSetPukFunction: root.onboardingStore.setPuk
+        // tryToSetPukFunction: root.onboardingStore.setPuk
         remainingPinAttempts: root.onboardingStore.keycardRemainingPinAttempts
         remainingPukAttempts: root.onboardingStore.keycardRemainingPukAttempts
 
@@ -190,6 +189,7 @@ Page {
         }
 
         onLoadMnemonicRequested: d.loadMnemonic()
+        onRecoverKeycardRequested: (pin, seedphrase) => root.onboardingStore.recoverKeycardRequested(pin, seedphrase)
         onAuthorizationRequested: (pin) => d.authorize(pin)
         onShareUsageDataRequested: (enabled) => root.shareUsageDataRequested(enabled)
         onPerformKeycardFactoryResetRequested: root.onboardingStore.startKeycardFactoryReset()
@@ -204,7 +204,6 @@ Page {
         onImportLocalBackupRequested: (importFilePath) => d.backupImportFileUrl = importFilePath
         onFinished: (flow) => d.finishFlow(flow)
         onKeycardRequested: {
-            root.keycardRequested()
             root.onboardingStore.startKeycardDetection()
         }
 

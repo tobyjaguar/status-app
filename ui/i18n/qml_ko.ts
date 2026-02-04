@@ -4270,6 +4270,10 @@ You will remain logged in, and your recovery phrase will be entirely in your han
         <source>Continuing will require a transaction to connect the username with your current chat key.</source>
         <translation>사용자 이름과 현재 키를 연결하는 트랜잭션이 필요합니다.</translation>
     </message>
+    <message>
+        <source>Temporarily unavailable, will be available in the next release.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>ContactPanel</name>
@@ -9039,10 +9043,6 @@ Are you sure you want to do this?</source>
 <context>
     <name>KeycardEnterPinPage</name>
     <message>
-        <source>Enter Keycard PIN</source>
-        <translation>Keycard PIN 입력</translation>
-    </message>
-    <message>
         <source>PIN incorrect</source>
         <translation>PIN이 올바르지 않습니다</translation>
     </message>
@@ -9065,8 +9065,12 @@ Are you sure you want to do this?</source>
         <translation>PUK으로 잠금 해제</translation>
     </message>
     <message>
+        <source>Enter Keycard PIN</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Unblock with recovery phrase</source>
-        <translation>복구 구문으로 잠금 해제</translation>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -9612,10 +9616,6 @@ to login to Status?</source>
         <translation>PUK으로 잠금 해제</translation>
     </message>
     <message>
-        <source>Unblock with recovery phrase</source>
-        <translation>복구 구문으로 잠금 해제</translation>
-    </message>
-    <message>
         <source>Factory reset Keycard</source>
         <translation>Keycard 초기화</translation>
     </message>
@@ -9671,6 +9671,10 @@ to login to Status?</source>
         <source>The Keycard you have inserted is blocked, you will need to unblock it, factory reset or insert a different one</source>
         <translation>삽입한 Keycard가 차단되었습니다. 잠금을 해제하거나 초기화(공장 초기화)하시거나, 다른 카드를 삽입하세요</translation>
     </message>
+    <message>
+        <source>Unblock with recovery phrase</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>KeycardItem</name>
@@ -9683,23 +9687,23 @@ to login to Status?</source>
     <name>KeycardLostPage</name>
     <message>
         <source>Lost Keycard</source>
-        <translation>분실한 Keycard</translation>
+        <translation type="unfinished">분실된 Keycard</translation>
     </message>
     <message>
         <source>Sorry you&apos;ve lost your Keycard</source>
-        <translation>Keycard를 분실하셨다니 안타깝습니다</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Create replacement Keycard using the same recovery phrase</source>
-        <translation>같은 복구 문구로 교체용 Keycard 만들기</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Start using this profile without Keycard</source>
-        <translation>Keycard 없이 이 프로필 사용 시작</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Order a new Keycard</source>
-        <translation>새 Keycard 주문하기</translation>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -9744,10 +9748,6 @@ access to your funds.</source>
     <message>
         <source>Enter this Keycard’s PIN</source>
         <translation>이 Keycard의 PIN을 입력하세요</translation>
-    </message>
-    <message>
-        <source>Enter Keycard PIN</source>
-        <translation>Keycard PIN 입력</translation>
     </message>
     <message>
         <source>PIN incorrect</source>
@@ -9798,6 +9798,10 @@ access to your funds.</source>
     <message>
         <source>Changing PIN failed</source>
         <translation>PIN 변경 실패</translation>
+    </message>
+    <message>
+        <source>Enter Keycard PIN</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -10447,49 +10451,23 @@ to load</source>
     <name>LoginKeycardBox</name>
     <message>
         <source>Unblock with PUK</source>
-        <translation>PUK로 잠금 해제</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Unblock with recovery phrase</source>
-        <translation>복구 구문으로 잠금 해제</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Plug in Keycard reader...</source>
-        <translation>Keycard 리더를 연결하세요...</translation>
+        <translation type="unfinished">Keycard 리더를 연결하세요...</translation>
     </message>
     <message>
         <source>Insert your Keycard...</source>
-        <translation>Keycard를 삽입하세요...</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Reading Keycard...</source>
-        <translation>Keycard 읽는 중...</translation>
-    </message>
-    <message>
-        <source>Keycard blocked</source>
-        <translation>Keycard가 차단됨</translation>
-    </message>
-    <message numerus="yes">
-        <source>PIN incorrect. %n attempt(s) remaining.</source>
-        <translation>
-            <numerusform>PIN이 올바르지 않습니다. 남은 시도: %n회.</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>Login failed. %1</source>
-        <translation>로그인에 실패했습니다. %1</translation>
-    </message>
-    <message>
-        <source>Show details.</source>
-        <translation>자세히 보기.</translation>
-    </message>
-    <message>
-        <source>Enter Keycard PIN</source>
-        <translation>Keycard PIN 입력</translation>
-    </message>
-    <message>
-        <source>Scan keycard</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Keycard 읽는 중...</translation>
     </message>
     <message>
         <source>Oops this isn&apos;t a Keycard.&lt;br&gt;Try using a Keycard instead.</source>
@@ -10500,15 +10478,37 @@ to load</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Issue detecting Keycard.&lt;br&gt;Remove and re-insert reader and Keycard, check no other security keys are plugged in.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Max pairing slots reached.</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keycard blocked</source>
+        <translation type="unfinished">Keycard가 차단됨</translation>
     </message>
     <message>
         <source>The scanned Keycard is empty.&lt;br&gt;Use the correct Keycard for this profile.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message numerus="yes">
+        <source>PIN incorrect. %n attempt(s) remaining.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
     <message>
-        <source>Issue detecting Keycard.&lt;br&gt;Remove and re-insert reader and Keycard, check no other security keys are plugged in.</source>
+        <source>Login failed. %1</source>
+        <translation type="unfinished">로그인 실패. %1</translation>
+    </message>
+    <message>
+        <source>Show details.</source>
+        <translation type="unfinished">자세히 보기.</translation>
+    </message>
+    <message>
+        <source>Enter Keycard PIN</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -11399,6 +11399,13 @@ to load</source>
     <message>
         <source>Delete message</source>
         <translation>메시지 삭제</translation>
+    </message>
+</context>
+<context>
+    <name>MessageReactionsRow</name>
+    <message>
+        <source>Add reaction</source>
+        <translation type="unfinished">반응 추가</translation>
     </message>
 </context>
 <context>
@@ -16200,6 +16207,17 @@ access to your webcam</source>
     </message>
 </context>
 <context>
+    <name>StatusChatInputReplyArea</name>
+    <message>
+        <source>Replying to %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel reply</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>StatusChatListCategoryItem</name>
     <message>
         <source>Add channel inside category</source>
@@ -19451,10 +19469,6 @@ If a transaction with a lower nonce is pending, higher nonce transactions will r
     <message>
         <source>Status Desktop</source>
         <translation>스테이터스 데스크톱</translation>
-    </message>
-    <message>
-        <source>Hello World</source>
-        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Share logs or report a bug?</source>
