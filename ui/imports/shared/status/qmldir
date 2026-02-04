@@ -9,6 +9,7 @@ StatusChatInput 1.0 StatusChatInput.qml
 StatusChatInputImageArea 1.0 StatusChatInputImageArea.qml
 StatusChatInputReplyArea 1.0 StatusChatInputReplyArea.qml
 StatusChatInputReplyPanel 1.0 StatusChatInputReplyPanel.qml
+StatusChatInputSelectionMarker 1.0 StatusChatInputSelectionMarker.qml
 StatusChatInputTextArea 1.0 StatusChatInputTextArea.qml
 StatusChatInputToolBar 1.0 StatusChatInputToolBar.qml
 StatusEmojiPopup 1.0 StatusEmojiPopup.qml
