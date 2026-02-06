@@ -59,7 +59,14 @@ Control {
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
 
-            onClicked: checked = !checked
+            onPressed: (mouse) => {
+                chatIconRoot.toggle()
+                mouse.accepted = false
+            }
+
+            onClicked: (mouse) => {
+                mouse.accepted = false
+            }
         }
     }
 

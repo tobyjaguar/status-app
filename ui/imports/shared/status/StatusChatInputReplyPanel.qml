@@ -86,6 +86,7 @@ Control {
 
         Item {
             Layout.fillWidth: true
+            Layout.alignment: Qt.AlignTop
 
             implicitHeight: replyText.implicitHeight
 
