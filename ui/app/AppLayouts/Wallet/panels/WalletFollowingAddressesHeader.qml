@@ -72,6 +72,8 @@ Control {
         control.topPadding: 3
         control.bottomPadding: 3
 
+        showAccountName: !d.compact
+
         Layout.preferredHeight: 38
         Layout.preferredWidth: d.compact ? 48 : implicitWidth
         Layout.alignment: Qt.AlignVCenter

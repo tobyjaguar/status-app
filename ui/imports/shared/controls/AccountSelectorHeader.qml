@@ -9,7 +9,9 @@ import utils
 
 AccountSelector {
     id: root
-    
+
+    property bool showAccountName: true
+
     control.padding: 0
     control.rightInset: -6 //broken indicator positioning
     control.spacing: 4
@@ -45,6 +47,7 @@ AccountSelector {
         StatusBaseText {
             id: textContent
             objectName: "textContent"
+            visible: root.showAccountName
             Layout.fillWidth: true
             Layout.fillHeight: true
             text: currentAccount.name ?? ""
