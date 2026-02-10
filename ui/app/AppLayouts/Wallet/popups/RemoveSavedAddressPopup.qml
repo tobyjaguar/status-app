@@ -71,9 +71,9 @@ StatusDialog {
 
         StatusBaseText {
             objectName: "RemoveSavedAddressPopup-Notification"
-            Layout.preferredWidth: parent.width
+            Layout.fillWidth: true
             wrapMode: Text.WordWrap
-            textFormat: Text.RichText
+            textFormat: Text.StyledText
             font.pixelSize: Theme.primaryTextFontSize
             lineHeight: d.lineHeight
             text: qsTr("Are you sure you want to remove %1 from your saved addresses?").arg("<b>%1</b>".arg(root.name))
