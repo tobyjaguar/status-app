@@ -3483,6 +3483,10 @@ file format</source>
         <source>Start chat</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Invite contacts</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>CommunitiesGridView</name>
@@ -4338,6 +4342,10 @@ You will remain logged in, and your recovery phrase will be entirely in your han
     </message>
     <message>
         <source>Open QR Scanner</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Invite contacts</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -13787,14 +13795,6 @@ to load</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Share your profile</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>%1&apos;s profile</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Mark as trusted</source>
         <translation type="unfinished"></translation>
     </message>
@@ -15633,6 +15633,14 @@ access to your webcam</source>
     </message>
     <message>
         <source>Connect with %1 on Status: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1&apos;s profile</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Share profile to invite friends</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -18509,6 +18517,10 @@ If a transaction with a lower nonce is pending, higher nonce transactions will r
         <source>Set status automatically</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Invite contacts</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>Utils</name>
@@ -19476,10 +19488,6 @@ If a transaction with a lower nonce is pending, higher nonce transactions will r
     <name>main</name>
     <message>
         <source>Status Desktop</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Hello World</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

@@ -3498,6 +3498,10 @@ formát souboru</translation>
         <source>Start chat</source>
         <translation>Zahájit chat</translation>
     </message>
+    <message>
+        <source>Invite contacts</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>CommunitiesGridView</name>
@@ -4361,6 +4365,10 @@ Zůstanete přihlášeni a vaše obnovovací fráze bude zcela ve vašich rukou.
     <message>
         <source>Open QR Scanner</source>
         <translation>Otevřít QR skener</translation>
+    </message>
+    <message>
+        <source>Invite contacts</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -13894,14 +13902,6 @@ selhalo</translation>
         <translation>Sdílet profil</translation>
     </message>
     <message>
-        <source>Share your profile</source>
-        <translation>Sdílet svůj profil</translation>
-    </message>
-    <message>
-        <source>%1&apos;s profile</source>
-        <translation>Profil uživatele %1</translation>
-    </message>
-    <message>
         <source>Mark as trusted</source>
         <translation>Označit jako důvěryhodné</translation>
     </message>
@@ -15743,6 +15743,14 @@ přístup k vaší webkameře</translation>
     </message>
     <message>
         <source>Connect with %1 on Status: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1&apos;s profile</source>
+        <translation type="unfinished">Profil uživatele %1</translation>
+    </message>
+    <message>
+        <source>Share profile to invite friends</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -18635,6 +18643,10 @@ If a transaction with a lower nonce is pending, higher nonce transactions will r
         <source>Set status automatically</source>
         <translation>Nastavit stav automaticky</translation>
     </message>
+    <message>
+        <source>Invite contacts</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>Utils</name>
@@ -19609,10 +19621,6 @@ If a transaction with a lower nonce is pending, higher nonce transactions will r
     <message>
         <source>Status Desktop</source>
         <translation>Status Desktop</translation>
-    </message>
-    <message>
-        <source>Hello World</source>
-        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Share logs or report a bug?</source>

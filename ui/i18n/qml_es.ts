@@ -3488,6 +3488,10 @@ no compatible</translation>
         <source>Start chat</source>
         <translation>Iniciar chat</translation>
     </message>
+    <message>
+        <source>Invite contacts</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>CommunitiesGridView</name>
@@ -4345,6 +4349,10 @@ Permanecerás conectado y tu frase de recuperación estará completamente en tus
     </message>
     <message>
         <source>Open QR Scanner</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Invite contacts</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -13810,14 +13818,6 @@ al cargar</translation>
         <translation>Compartir perfil</translation>
     </message>
     <message>
-        <source>Share your profile</source>
-        <translation>Comparte tu perfil</translation>
-    </message>
-    <message>
-        <source>%1&apos;s profile</source>
-        <translation>Perfil de %1</translation>
-    </message>
-    <message>
         <source>Mark as trusted</source>
         <translation>Marcar como confiable</translation>
     </message>
@@ -15657,6 +15657,14 @@ acceso a tu cámara web</translation>
     </message>
     <message>
         <source>Connect with %1 on Status: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1&apos;s profile</source>
+        <translation type="unfinished">Perfil de %1</translation>
+    </message>
+    <message>
+        <source>Share profile to invite friends</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -18546,6 +18554,10 @@ Si una transacción con un nonce más bajo está pendiente, las transacciones co
         <source>Set status automatically</source>
         <translation>Establecer estado automáticamente</translation>
     </message>
+    <message>
+        <source>Invite contacts</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>Utils</name>
@@ -19514,10 +19526,6 @@ Si una transacción con un nonce más bajo está pendiente, las transacciones co
     <message>
         <source>Status Desktop</source>
         <translation>Escritorio de Status</translation>
-    </message>
-    <message>
-        <source>Hello World</source>
-        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Share logs or report a bug?</source>

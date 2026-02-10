@@ -4255,6 +4255,11 @@
       <comment>ColumnHeaderPanel</comment>
       <translation>Start chat</translation>
     </message>
+    <message>
+      <source>Invite contacts</source>
+      <comment>ColumnHeaderPanel</comment>
+      <translation>Invite contacts</translation>
+    </message>
   </context>
   <context>
     <name>CommunitiesGridView</name>
@@ -5294,6 +5299,11 @@
       <source>Open QR Scanner</source>
       <comment>ContactsColumnView</comment>
       <translation>Open QR Scanner</translation>
+    </message>
+    <message>
+      <source>Invite contacts</source>
+      <comment>ContactsColumnView</comment>
+      <translation>Invite contacts</translation>
     </message>
   </context>
   <context>
@@ -16794,16 +16804,6 @@
       <translation>Share Profile</translation>
     </message>
     <message>
-      <source>Share your profile</source>
-      <comment>ProfileDialogView</comment>
-      <translation>Share your profile</translation>
-    </message>
-    <message>
-      <source>%1&#39;s profile</source>
-      <comment>ProfileDialogView</comment>
-      <translation>%1&#39;s profile</translation>
-    </message>
-    <message>
       <source>Mark as trusted</source>
       <comment>ProfileDialogView</comment>
       <translation>Mark as trusted</translation>
@@ -19038,6 +19038,16 @@
       <source>Connect with %1 on Status: %2</source>
       <comment>ShareProfileDialog</comment>
       <translation>Connect with %1 on Status: %2</translation>
+    </message>
+    <message>
+      <source>%1&#39;s profile</source>
+      <comment>ShareProfileDialog</comment>
+      <translation>%1&#39;s profile</translation>
+    </message>
+    <message>
+      <source>Share profile to invite friends</source>
+      <comment>ShareProfileDialog</comment>
+      <translation>Share profile to invite friends</translation>
     </message>
   </context>
   <context>
@@ -22511,6 +22521,11 @@
       <comment>UserStatusContextMenu</comment>
       <translation>Set status automatically</translation>
     </message>
+    <message>
+      <source>Invite contacts</source>
+      <comment>UserStatusContextMenu</comment>
+      <translation>Invite contacts</translation>
+    </message>
   </context>
   <context>
     <name>Utils</name>
@@ -23698,11 +23713,6 @@
       <source>Status Desktop</source>
       <comment>main</comment>
       <translation>Status Desktop</translation>
-    </message>
-    <message>
-      <source>Hello World</source>
-      <comment>main</comment>
-      <translation>Hello World</translation>
     </message>
     <message>
       <source>Share logs or report a bug?</source>

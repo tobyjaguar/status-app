@@ -20,6 +20,7 @@ Control {
 
     signal infoButtonClicked
     signal adHocChatButtonClicked
+    signal shareOwnProfileRequested
 
     padding: Theme.halfPadding
     rightPadding: Theme.padding
@@ -40,10 +41,24 @@ Control {
         }
 
         StatusIconTabButton {
+            objectName: "shareProfileButton"
+            icon.name: "add-contact"
+            icon.color: Theme.palette.directColor1
+            checkable: false
+            onClicked: root.shareOwnProfileRequested()
+
+            StatusToolTip {
+                text: qsTr("Invite contacts")
+                visible: parent.hovered
+                orientation: StatusToolTip.Orientation.Bottom
+                y: parent.height + Theme.padding
+            }
+        }
+
+        StatusIconTabButton {
             objectName: "startChatButton"
             icon.name: "edit"
             icon.color: Theme.palette.directColor1
-            Layout.alignment: Qt.AlignVCenter
             checked: root.openCreateChat
             highlighted: root.openCreateChat
             onClicked: root.adHocChatButtonClicked()
@@ -52,7 +67,7 @@ Control {
                 text: qsTr("Start chat")
                 visible: parent.hovered
                 orientation: StatusToolTip.Orientation.Bottom
-                y: parent.height + 12
+                y: parent.height + Theme.padding
             }
         }
     }
